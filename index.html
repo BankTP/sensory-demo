@@ -148,6 +148,8 @@ button{cursor:pointer}
 @media (max-width:700px){.tb-filter{grid-template-columns:1fr}}
 .dialog.wide{max-width:640px;max-height:90vh;overflow:auto}
 .add-sec{display:flex;flex-direction:column;gap:8px}.add-sec h4{margin:0;font-size:.95rem}
+.tpl-kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;margin:10px 0 0;font-size:.9rem}.tpl-kv dt{color:var(--muted)}.tpl-kv dd{margin:0;min-width:0;color:var(--ink)}
+@media (max-width:480px){.tpl-kv{grid-template-columns:118px minmax(0,1fr);gap:4px 10px}.tpl-card .ptest-h{flex-wrap:wrap;gap:8px}}
 .tpl-list{display:flex;flex-direction:column;gap:8px}
 .tpl-list .pager,.tb-lib .pager{margin-top:4px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -1364,7 +1366,7 @@ S.tb={sel:0,open:0,pv:{},list:[
 ]};
 (function(){var more=[['hedonic','ความชอบชาพร้อมดื่ม 9 จุด',['สี','กลิ่น','รสชาติ','ความฝาด','ความชอบโดยรวม']],['hedonic','ความชอบขนมอบ 7 จุด',['รูปลักษณ์','กลิ่น','เนื้อสัมผัส','รสชาติ']],['hedonic','ความชอบแยมผลไม้ 9 จุด',['สี','ความหวาน','ความชอบโดยรวม']],['triangle','Triangle ชาพร้อมดื่ม',[]],['triangle','Triangle น้ำผึ้ง',[]],['irp','โปรไฟล์ขนมอบ',['ความหวาน','ความกรอบ','กลิ่นเนย']],['irp','โปรไฟล์น้ำผลไม้',['ความหวาน','ความเปรี้ยว','กลิ่นผลไม้']],['hedonic','ความชอบกาแฟพร้อมดื่ม 9 จุด',['กลิ่น','ความขม','รสชาติ','ความชอบโดยรวม']],['irp','โปรไฟล์ไอศกรีม',['ความหวาน','ความเย็น','ความเนียน']]];
  more.forEach(function(m,i){var t=newTemplate(m[0],m[1]);if(m[2].length){var mk=m[0]==='hedonic'?qHed:qLine;t.qs=m[2].map(mk);t.qs.push(qText());if(/7 จุด/.test(m[1]))t.qs.forEach(function(q){if(q.t==='hed'){q.points=7;q.anchors=hedAnchors(7)}})}
-  t.status='ready';t.used=i%4;t.updated=(2+i)+' พ.ย. 2569';S.tb.list.push(t)});S.tb.q='';S.tb.ty='';S.tb.page=0})();
+  t.status='ready';t.used=i%4;t.updated=(2+i)+' พ.ย. 2569';S.tb.list.push(t)});S.tb.list.forEach(function(t,i){t.owner=i===1||i>3&&i%2?'pakorn.w':'sunisa.j'});S.tb.q='';S.tb.ty='';S.tb.page=0})();
 function tbCur(){return S.ed?S.ed.draft:S.tb.list[S.tb.sel]}
 /* ---------- แบบทดสอบของโครงการ: สร้างใหม่ตามรูปแบบ หรือคัดลอกจาก template (สำเนาอิสระ แก้แล้วไม่กระทบต้นฉบับ) ---------- */
 var TYPE_CARDS=[['hedonic','Hedonic Scale Test','วัดความชอบด้วยสเกล 5/7/9 จุด รายคุณลักษณะ เช่น สี กลิ่น รสชาติ'],['triangle','Triangle Test','ทดสอบว่าผู้ทดสอบแยกความแตกต่างได้หรือไม่ ชุดละ 3 ตัวอย่าง (2 เหมือน 1 ต่าง)'],['irp','Ideal Ratio Profile','ให้ค่าความเข้มของตัวอย่างเทียบกับค่าอุดมคติ บนสเกลเส้นตรง 10 ซม.']];
@@ -1630,24 +1632,30 @@ function ptAct(a,el){
  if(a==='es-regen'&&S.ed){var rt=S.ed.draft,er=esCheck(rt);if(er){toast(er);return true}var ncs=genCodes(rt.samples.length,0,testCodes(S.ed.tests||ctxTests(edCtx(S.ed)),S.ed.orig));rt.samples.forEach(function(x,k){x.code=ncs[k]});rr();toast('สุ่มรหัส 3 หลักให้แบบทดสอบนี้แล้ว: '+ncs.join(', '));return true}
  if(a==='pt-order'&&S.ed){S.ed.draft.order=el.dataset.v;rr();return true}
  if(a==='pt-gotolib'){closeModal();location.hash='op-tests';return true}
- if(a==='pt-savetpl'){var tt=allTests(curProj())[i];ensureQs(tt);S.tb.list.push({name:(tt.name||TYPE_NAME[tt.type])+' (จากโครงการ)',type:tt.type,status:'draft',used:0,updated:'วันนี้',intro:tt.intro,qs:JSON.parse(JSON.stringify(tt.qs)),fields:JSON.parse(JSON.stringify(ensureForm(tt).fields)),icf:tt.icf?JSON.parse(JSON.stringify(tt.icf)):null});toast('บันทึกเป็น template ใหม่ในคลังแล้ว (ฉบับร่าง) โครงการนี้ยังใช้สำเนาของตัวเอง');return true}
+ if(a==='pt-savetpl'){var tt=allTests(curProj())[i];ensureQs(tt);S.tb.list.push({name:(tt.name||TYPE_NAME[tt.type])+' (จากโครงการ)',owner:S.user.u,type:tt.type,status:'draft',used:0,updated:'วันนี้',intro:tt.intro,qs:JSON.parse(JSON.stringify(tt.qs)),fields:JSON.parse(JSON.stringify(ensureForm(tt).fields)),icf:tt.icf?JSON.parse(JSON.stringify(tt.icf)):null});toast('บันทึกเป็น template ใหม่ในคลังแล้ว (ฉบับร่าง) โครงการนี้ยังใช้สำเนาของตัวเอง');return true}
  return false;
 }
+/* template เป็นของส่วนกลาง ทุกคนนำไปใช้ได้ แก้ไขและลบได้เฉพาะคนสร้าง (Bank 2026-12-25) */
+function tplMine(x){return !!S.user&&x.owner===S.user.u}
+function tplOwner(x){return (ACCOUNTS[x.owner]||{}).name||x.owner||'—'}
 function tbLibList(){var tb=S.tb,m=tplFilter(tb.q,tb.ty),n=Math.max(1,Math.ceil(m.length/PAGE));if(tb.page>=n)tb.page=n-1;if(tb.page<0)tb.page=0;
  return '<div class="ptests">'+(m.length?m.slice(tb.page*PAGE,tb.page*PAGE+PAGE).map(function(o){var x=o.x,i=o.i,at=x.qs.filter(function(q){return q.attr}).map(function(q){return q.attr});
-  return '<div class="ptest"><div class="ptest-h"><div style="min-width:0"><b>'+esc(x.name||'(ยังไม่ได้ตั้งชื่อ)')+'</b> '+(x.status==='ready'?'<span class="pill p-open">พร้อมใช้</span>':'<span class="pill p-draft">ฉบับร่าง</span>')+'<div class="small muted">'+TYPE_NAME[x.type]+(x.type==='hedonic'?' '+hedPoints(x)+' จุด':'')+' · '+formSummary(x)+' · '+x.qs.length+' คำถาม'+(at.length?' ('+esc(at.join(', '))+')':'')+'</div><div class="small muted">คัดลอกไปใช้แล้ว '+x.used+' โครงการ · แก้ไขล่าสุด '+x.updated+'</div></div><span class="tb-q-tools"><button class="btn" data-act="tb-edit" data-i="'+i+'">แก้ไข</button><button class="btn" data-act="tb-copy" data-i="'+i+'">ทำสำเนา</button><button class="btn danger" data-act="tb-rm" data-i="'+i+'">ลบ</button></span></div></div>'}).join(''):'<p class="small muted" style="padding:10px">ไม่พบ template ที่ตรงกับคำค้น</p>')+'</div>'+pager('tb-page',tb.page,m.length)}
+  var mine=tplMine(x),lock=mine?'':' disabled title="แก้ไขและลบได้เฉพาะคนสร้าง"';
+  var rows=[['รูปแบบการทดสอบ',TYPE_NAME[x.type]+(x.type==='hedonic'?' '+hedPoints(x)+' จุด':'')],['จำนวนคำถาม',x.qs.length+' คำถาม'],at.length?['คุณลักษณะ',esc(at.join(', '))]:null,['ฟอร์มผู้ทดสอบ',ensureForm(x).fields.length+' ช่อง'],['ICF',x.icf?'เฉพาะแบบทดสอบ ฉบับที่ '+x.icf.ver:'กลาง ฉบับที่ '+S.icf.ver],['ผู้สร้าง',esc(tplOwner(x))+(mine?' (ท่าน)':'')],['แก้ไขล่าสุด',x.updated]];
+  return '<div class="ptest tpl-card"><div class="ptest-h"><div style="min-width:0"><b>'+esc(x.name||'(ยังไม่ได้ตั้งชื่อ)')+'</b> '+(x.status==='ready'?'<span class="pill p-open">พร้อมใช้</span>':'<span class="pill p-draft">ฉบับร่าง</span>')+'</div><span class="tb-q-tools"><button class="btn" data-act="tb-edit" data-i="'+i+'"'+lock+'>แก้ไข</button><button class="btn" data-act="tb-copy" data-i="'+i+'">ทำสำเนา</button><button class="btn danger" data-act="tb-rm" data-i="'+i+'"'+lock+'>ลบ</button></span></div><dl class="tpl-kv">'+rows.filter(Boolean).map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl></div>'}).join(''):'<p class="small muted" style="padding:10px">ไม่พบ template ที่ตรงกับคำค้น</p>')+'</div>'+pager('tb-page',tb.page,m.length)}
 function viewOpTests(){
  var tb=S.tb;
- var body='<div class="page-head"><div><div class="crumb">ผู้ดำเนินการทดสอบ</div><h1>Template แบบทดสอบ'+tag('FR-04')+'</h1><p class="muted small">สร้าง template ไว้ในคลัง แล้วคัดลอกไปเป็นแบบทดสอบของโครงการ (ปุ่ม "จาก template" ในหน้าโครงการ) สำเนาในโครงการแก้ได้โดยไม่กระทบ template</p></div><div class="btns"><button class="btn pri" data-act="tb-new">'+I.plus+' สร้างใหม่</button></div></div>'+
+ var body='<div class="page-head"><div><div class="crumb">ผู้ดำเนินการทดสอบ</div><h1>Template แบบทดสอบ'+tag('FR-04')+'</h1><p class="muted small">Template เป็นของส่วนกลาง ทุกคนนำไปใช้ได้ แก้ไขและลบได้เฉพาะคนสร้าง (ใช้ในโครงการด้วยปุ่ม "จาก template" สำเนาแก้ได้โดยไม่กระทบ template)</p></div><div class="btns"><button class="btn pri" data-act="tb-new">'+I.plus+' สร้างใหม่</button></div></div>'+
   '<section class="card"><div class="tb-filter"><input id="tb-q" class="inp" type="search" data-tbq="1" value="'+esc(tb.q)+'" placeholder="ค้นหา ชื่อ รูปแบบ หรือคุณลักษณะ" aria-label="ค้นหา template" autocomplete="off"><select class="inp" data-tbt="1" aria-label="กรองตามรูปแบบ">'+[['','ทุกรูปแบบ'],['hedonic','Hedonic Scale'],['triangle','Triangle Test'],['irp','Ideal Ratio Profile']].map(function(o){return '<option value="'+o[0]+'"'+(tb.ty===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div><div id="tbLibList">'+tbLibList()+'</div></section>';
  return shell('op','op-tests',body);
 }
 function tbAct(a,el){
  var tb=S.tb,i=+el.dataset.i,t=S.ed?S.ed.draft:null;
  if(a==='tb-new'){modal('<h3>สร้าง template ใหม่'+tag('FR-04')+'</h3><p class="small muted">เลือกรูปแบบการทดสอบ ระบบใส่คำถามเริ่มต้นให้ แล้วแก้ไขต่อได้</p><div class="type-cards">'+TYPE_CARDS.map(function(c){return '<button data-act="tb-newtype" data-v="'+c[0]+'"><b>+ '+c[1]+'</b><small>'+c[2]+'</small></button>'}).join('')+'</div><div class="btns" style="justify-content:flex-end"><button class="btn" data-act="modal-close">ยกเลิก</button></div>');var d=document.querySelector('.dialog');if(d)d.classList.add('wide');return true}
- if(a==='tb-newtype'){openEditor('tpl',newTemplate(el.dataset.v,''),{isNew:true});return true}
+ if(a==='tb-newtype'){var nt=newTemplate(el.dataset.v,'');nt.owner=S.user.u;openEditor('tpl',nt,{isNew:true});return true}
+ if((a==='tb-edit'||a==='tb-rm'||a==='tb-rm-ok')&&!tplMine(tb.list[i])){toast('แก้ไขและลบได้เฉพาะคนสร้าง template');return true}
  if(a==='tb-edit'){var o=tb.list[i];openEditor('tpl',JSON.parse(JSON.stringify(o)),{isNew:false,orig:o});return true}
- if(a==='tb-copy'){var c=JSON.parse(JSON.stringify(tb.list[i]));c.name=c.name+' (สำเนา)';c.status='draft';c.used=0;openEditor('tpl',c,{isNew:true,from:tb.list[i].name});return true}
+ if(a==='tb-copy'){var c=JSON.parse(JSON.stringify(tb.list[i]));c.name=c.name+' (สำเนา)';c.status='draft';c.used=0;c.owner=S.user.u;openEditor('tpl',c,{isNew:true,from:tb.list[i].name});return true}
  if(a==='tb-rm'){modal('<h3>ลบ template</h3><p>ลบ "'+esc(tb.list[i].name)+'" ออกจากคลัง? โครงการที่คัดลอกไปแล้วไม่ได้รับผลกระทบ</p><div class="btns" style="justify-content:flex-end"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn danger" data-act="tb-rm-ok" data-i="'+i+'">ลบ</button></div>');return true}
  if(a==='tb-rm-ok'){tb.list.splice(i,1);closeModal();render();toast('ลบ template แล้ว (Demo: ไม่มีการบันทึกจริง)');return true}
  if(a==='ed-cancel'){closeModal();return true}
