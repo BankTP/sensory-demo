@@ -161,8 +161,6 @@ button{cursor:pointer}
 .tpick{align-self:flex-start;margin-bottom:4px;max-width:100%}
 #projPick,#repPick{max-width:100%;min-width:0;text-overflow:ellipsis}
 .page-head>div{min-width:0;max-width:100%}
-.res-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.res-meta{display:flex;flex-direction:column;gap:8px;min-width:0}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap}
 .subtabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-weight:500;color:var(--muted);font-size:.88rem}
 .subtabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -187,7 +185,6 @@ button{cursor:pointer}
 .st-btn.draft{background:var(--surface);color:var(--ink);border-color:var(--line);border-style:dashed}
 .pv-sec{display:flex;flex-direction:column;gap:14px}
 .pv-h{display:flex;align-items:center;gap:10px;margin:0;font-size:1.1rem}.pv-h .pt-n{flex:none}
-.res-kv{grid-template-columns:150px 1fr;align-items:center;gap:6px 16px}.res-kv dt{font-weight:500}
 .pv-kv{display:grid;grid-template-columns:minmax(170px,max-content) 1fr;gap:8px 16px;margin:0}.pv-kv dt{font-weight:600;color:var(--muted)}.pv-kv dd{margin:0;min-width:0;white-space:pre-wrap}
 @media (max-width:640px){.pv-kv{grid-template-columns:1fr}.pv-kv dd{margin-bottom:6px}}
 .proj-tree tr.proj-row td{border-top:2px solid var(--line,#e5e7eb);background:var(--surface-2)}.proj-tree tr.test-row td{padding-top:6px;padding-bottom:6px}
@@ -219,6 +216,24 @@ button{cursor:pointer}
 @media (min-width:861px){.main{padding-left:28px;padding-right:max(28px,env(safe-area-inset-right,0px))}}
 .page-head{display:flex;gap:12px 16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
 .page-head .crumb{font-size:.82rem;color:var(--muted)}
+/* หัวหน้าผลการทดสอบใช้ตัวหนังสือใหญ่ขึ้น (Bank 2026-12-25) */
+.page-head.res-title .crumb{font-size:1.05rem}
+.page-head.res-title h1{font-size:2.2rem}
+.page-head.res-title .res-proj{font-size:1.25rem}
+/* ข้อมูลและแท็บในหน้าผลการทดสอบ จัดเป็นช่องขนาดเท่ากัน (Bank 2026-12-25) */
+.res-card{display:flex;flex-direction:column;gap:14px}
+.res-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.res-top .pt-name{font-size:1.2rem;flex:1 1 240px;min-width:0}
+.res-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+.res-info>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 10px;min-width:0}
+.res-info dt{font-size:.88rem;font-weight:600;color:var(--muted)}
+.res-info dd{margin:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:1.05rem}
+.res-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.res-tabs button{border-radius:10px;padding:9px 8px;font-size:.95rem;text-align:center}
+.res-notes p{margin:0}
+.res-card~.g4 .kpi,.res-card~* .g4 .kpi{text-align:center}
+@media (max-width:1100px){.res-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.res-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.res-tabs button{font-size:.86rem;padding:9px 4px}.res-card~.g4,.res-card~* .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media (max-width:860px){
   .shell{grid-template-columns:1fr}
   .side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));gap:4px}
@@ -944,8 +959,11 @@ function viewOpProject(){
  if(S.opTab in leg){S.opMode='edit';S.opStep=leg[S.opTab];S.opTab='detail'}
  if(S.opTab==='results'&&!hasData(p))S.opTab='detail';
  var edit=S.opMode==='edit',d=peDraft(p);
- var head='<div class="page-head"><div><div class="crumb"><a href="#op-projects" style="color:inherit">โครงการของฉัน</a> / '+(edit?'แก้ไขโครงการ':'รายละเอียดโครงการ')+'</div><h1>'+(edit?'แก้ไขโครงการ':esc(p.name))+'</h1>'+
-  '<div class="btns" style="margin-top:6px">'+(edit?'<span class="small muted">'+esc(d.name)+'</span>':'')+stBtn(p)+'<span class="small muted">'+p.tests.length+' แบบทดสอบ</span></div></div>'+
+ /* หน้าผลการทดสอบต้องบอกให้ชัดว่าอยู่หน้าไหน: หัวเรื่อง + เส้นทาง และไม่แสดงแท็บของหน้ารายละเอียด (Bank 2026-12-25) */
+ var res=!edit&&S.opTab==='results'&&!!(S.rep.open&&p.tests[S.rep.ti]&&p.tests[S.rep.ti].samples.length);
+ var crumb=res?'<a href="#op-project" data-act="res-back" style="color:inherit">รายละเอียดโครงการ</a> / <b aria-current="page">ผลการทดสอบ</b>':(edit?'แก้ไขโครงการ':'รายละเอียดโครงการ');
+ var head='<div class="page-head'+(res?' res-title':'')+'"><div><div class="crumb"><a href="#op-projects" style="color:inherit">โครงการของฉัน</a> / '+crumb+'</div><h1>'+(res?'ผลการทดสอบ':edit?'แก้ไขโครงการ':esc(p.name))+'</h1>'+
+  '<div class="btns" style="margin-top:6px">'+(edit?'<span class="small muted">'+esc(d.name)+'</span>':res?'<b class="res-proj">'+esc(p.name)+'</b>':'')+stBtn(p)+'<span class="small muted">'+p.tests.length+' แบบทดสอบ</span></div></div>'+
   '<div class="btns"><a class="btn" href="#op-projects">← กลับไปรายการโครงการ</a>'+(edit?'<button class="btn" data-act="pe-mode" data-m="view">ดูรายละเอียด</button>':'<button class="btn pri" data-act="pe-mode" data-m="edit">แก้ไขโครงการ</button>')+'</div></div>';
  var body;
  if(edit){
@@ -960,8 +978,8 @@ function viewOpProject(){
   var tabs=[['detail','รายละเอียดโครงการ'],['team','ผู้ร่วมโครงการ']];
   if(S.opTab==='results'&&!(S.rep.open&&p.tests[S.rep.ti]&&p.tests[S.rep.ti].samples.length))S.opTab='detail';
   if(S.opTab!=='results'&&!tabs.some(function(x){return x[0]===S.opTab}))S.opTab='detail';
-  var t=S.opTab,tSel=t==='results'?'detail':t,inner=t==='team'?opTeam(p):t==='results'?resultsTab(p):projDetail(p);
-  body=head+'<div class="tabs" role="tablist">'+tabs.map(function(x){return '<button role="tab" data-act="optab" data-t="'+x[0]+'" aria-selected="'+(tSel===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+inner;
+  var t=S.opTab,inner=t==='team'?opTeam(p):t==='results'?resultsTab(p):projDetail(p);
+  body=head+(res?'':'<div class="tabs" role="tablist">'+tabs.map(function(x){return '<button role="tab" data-act="optab" data-t="'+x[0]+'" aria-selected="'+(t===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>')+inner;
  }
  return shell('op','op-project',body);
 }
@@ -1293,16 +1311,16 @@ function resultsTab(p){
  if(S.rep.ti>=p.tests.length)S.rep.ti=0;
  var k=S.rep.kind,x=TV(p,S.rep.ti),t0=p.tests[S.rep.ti];
  var body=k==='answers'?opResults(p):repBody(x,k);
- return '<div class="res-head"><div class="res-meta"><div class="btns"><button class="btn" data-act="res-back">← กลับไปรายละเอียดโครงการ</button></div>'+
-  '<div class="pt-name" style="font-size:1.1rem">'+esc(t0.name||'(ยังไม่ได้ตั้งชื่อ)')+'</div>'+
-  /* รายละเอียดแบบทดสอบแยกบรรทัดละหัวข้อ (Bank 2026-12-18) */
-  '<dl class="pv-kv res-kv"><dt>รหัสทดสอบ</dt><dd><span class="code-chip mono">'+(t0.start||'—')+'</span></dd>'+
-  '<dt>รูปแบบการทดสอบ</dt><dd><span class="pill p-open">'+TYPE_NAME[x.type]+'</span></dd>'+
-  '<dt>ผู้ตอบ</dt><dd><b class="num">'+(k==='answers'&&p.tests.length>1?projDone(p)+' / '+projMax(p)+'</b> คำตอบ <span class="small muted">(รวมทุกแบบทดสอบ)</span>':x.done+' / '+x.max+'</b> คน')+tag('FR-25')+'</dd>'+
-  '<dt>ช่วงเวลารับคำตอบ</dt><dd>'+p.from+' – '+p.to+'</dd></dl></div>'+
+ return '<div class="btns"><button class="btn" data-act="res-back">← กลับไปรายละเอียดโครงการ</button></div>'+
+  '<section class="card res-card"><div class="res-top"><div class="pt-name">'+esc(t0.name||'(ยังไม่ได้ตั้งชื่อ)')+'</div>'+
   '<button class="btn pri" data-act="excel">'+I.dl+'ส่งออก Excel'+tag('FR-30')+'</button></div>'+
-  '<div class="subtabs" role="tablist" aria-label="ประเภทผลลัพธ์">'+RES_TABS.map(function(r){return '<button role="tab" data-act="repk" data-k="'+r[0]+'" aria-selected="'+(k===r[0])+'">'+r[1]+'</button>'}).join('')+'</div>'+
-  '<p class="small muted">รายงาน 6 ประเภทตาม TOR อยู่ในหน้านี้ทั้งหมด'+tag('FR-26')+'</p>'+(k==='answers'?'':'<p class="small muted">ลำดับการเสิร์ฟของแบบทดสอบนี้: <b>'+(x.type==='triangle'?'วน 6 รูปแบบสมดุล':ORDER_NAME[x.order||S.order])+'</b> (บันทึกในรายงานและไฟล์ Excel)</p>'+(x.type!=='triangle'&&(x.order||S.order)==='fixed'?'<div class="note warn">'+I.info+'<div>คำเตือน: โครงการนี้ใช้ลำดับคงที่ (Fixed Order) ผลของลำดับการเสิร์ฟปนกับผลของตัวอย่าง (confounded) ความต่างระหว่างตัวอย่างอาจมาจากตำแหน่งที่เสิร์ฟ ควรระวังในการแปลผล</div></div>':''))+body;
+  /* รายละเอียดแบบทดสอบแยกช่องละหัวข้อ ขนาดเท่ากัน (Bank 2026-12-25) */
+  '<dl class="res-info"><div><dt>รหัสทดสอบ</dt><dd><span class="code-chip mono">'+(t0.start||'—')+'</span></dd></div>'+
+  '<div><dt>รูปแบบการทดสอบ</dt><dd><span class="pill p-open">'+TYPE_NAME[x.type]+'</span></dd></div>'+
+  '<div><dt>ผู้ตอบ</dt><dd><b class="num">'+(k==='answers'&&p.tests.length>1?projDone(p)+' / '+projMax(p)+'</b> คำตอบ <span class="small muted">(รวมทุกแบบทดสอบ)</span>':x.done+' / '+x.max+'</b> คน')+tag('FR-25')+'</dd></div>'+
+  '<div><dt>ช่วงเวลารับคำตอบ</dt><dd><span>'+p.from+' –</span><span>'+p.to+'</span></dd></div></dl></section>'+
+  '<div class="subtabs res-tabs" role="tablist" aria-label="ประเภทผลลัพธ์">'+RES_TABS.map(function(r){return '<button role="tab" data-act="repk" data-k="'+r[0]+'" aria-selected="'+(k===r[0])+'">'+r[1]+'</button>'}).join('')+'</div>'+
+  '<div class="res-notes"><p class="small muted">รายงาน 6 ประเภทตาม TOR อยู่ในหน้านี้ทั้งหมด'+tag('FR-26')+'</p>'+(k==='answers'?'':'<p class="small muted">ลำดับการเสิร์ฟของแบบทดสอบนี้: <b>'+(x.type==='triangle'?'วน 6 รูปแบบสมดุล':ORDER_NAME[x.order||S.order])+'</b> (บันทึกในรายงานและไฟล์ Excel)</p>')+'</div>'+(k==='answers'?'':(x.type!=='triangle'&&(x.order||S.order)==='fixed'?'<div class="note warn">'+I.info+'<div>คำเตือน: โครงการนี้ใช้ลำดับคงที่ (Fixed Order) ผลของลำดับการเสิร์ฟปนกับผลของตัวอย่าง (confounded) ความต่างระหว่างตัวอย่างอาจมาจากตำแหน่งที่เสิร์ฟ ควรระวังในการแปลผล</div></div>':''))+body;
 }
 function opResults(p){
  var u=S.unlock;
@@ -1555,7 +1573,7 @@ function edForm(e){
 function edHtml(){
  var e=S.ed,t=e.draft,k=e.kind,p=k==='proj'?curProj():null,tpl=k==='tpl';
  var title=tpl?(e.isNew?'สร้าง template ใหม่':'แก้ไข template'):(e.isNew?'เพิ่มแบบทดสอบในโครงการ':'แก้ไขแบบทดสอบในโครงการ');
- var note=tpl?(e.from?'ทำสำเนาจาก template <b>'+esc(e.from)+'</b> บันทึกแล้วจะเป็น template ใหม่ ต้นฉบับไม่เปลี่ยน':(!e.isNew&&e.orig&&e.orig.used?'ถูกคัดลอกไปใช้แล้ว '+e.orig.used+' โครงการ แต่ละโครงการมีสำเนาของตัวเอง การแก้ template นี้มีผลกับการคัดลอกครั้งต่อไปเท่านั้น':'template ไม่เก็บตัวอย่าง ตัวอย่างและรหัส 3 หลักกำหนดในแต่ละโครงการ'))
+ var note=tpl?(e.from?'ใช้ template <b>'+esc(e.from)+'</b> เป็นต้นแบบ บันทึกแล้วจะเป็น template ใหม่ของท่าน ต้นแบบไม่เปลี่ยน':(!e.isNew&&e.orig&&e.orig.used?'ถูกคัดลอกไปใช้แล้ว '+e.orig.used+' โครงการ แต่ละโครงการมีสำเนาของตัวเอง การแก้ template นี้มีผลกับการคัดลอกครั้งต่อไปเท่านั้น':'template ไม่เก็บตัวอย่าง ตัวอย่างและรหัส 3 หลักกำหนดในแต่ละโครงการ'))
   :(t.tpl?'คัดลอกมาจาก template <b>'+esc(t.tpl)+'</b> การแก้ไขมีผลกับโครงการนี้เท่านั้น ไม่กระทบ template ต้นฉบับในคลัง':'สร้างใหม่สำหรับโครงการนี้ ระบบใส่คำถามเริ่มต้นของ '+TYPE_NAME[t.type]+' ให้ แก้ไขได้ตามต้องการ');
  /* ลำดับในหน้าสร้าง/แก้แบบทดสอบ (Bank 2026-12-17): รหัสแบบทดสอบ → จำนวนผู้ทดสอบ → ชื่อแบบทดสอบ → รูปแบบการทดสอบ → ฟอร์มผู้ทดสอบ → ตัวอย่างและรหัส 3 หลัก → การออกแบบคำถาม */
  var skip=function(n,txt,no){return '<div class="ed-skip small muted"><div class="ed-h">'+no.map(function(k){return '<span class="pt-n">'+k+'</span>'}).join('')+n+'</div>'+txt+'</div>'},sec=function(h){return '<section class="ed-sec">'+h+'</section>'};
@@ -1642,10 +1660,10 @@ function tbLibList(){var tb=S.tb,m=tplFilter(tb.q,tb.ty),n=Math.max(1,Math.ceil(
  return '<div class="ptests">'+(m.length?m.slice(tb.page*PAGE,tb.page*PAGE+PAGE).map(function(o){var x=o.x,i=o.i,at=x.qs.filter(function(q){return q.attr}).map(function(q){return q.attr});
   var mine=tplMine(x),lock=mine?'':' disabled title="แก้ไขและลบได้เฉพาะคนสร้าง"';
   var rows=[['รูปแบบการทดสอบ',TYPE_NAME[x.type]+(x.type==='hedonic'?' '+hedPoints(x)+' จุด':'')],['จำนวนคำถาม',x.qs.length+' คำถาม'],at.length?['คุณลักษณะ',esc(at.join(', '))]:null,['ฟอร์มผู้ทดสอบ',ensureForm(x).fields.length+' ช่อง'],['ICF',x.icf?'เฉพาะแบบทดสอบ ฉบับที่ '+x.icf.ver:'กลาง ฉบับที่ '+S.icf.ver],['ผู้สร้าง',esc(tplOwner(x))+(mine?' (ท่าน)':'')],['แก้ไขล่าสุด',x.updated]];
-  return '<div class="ptest tpl-card"><div class="ptest-h"><div style="min-width:0"><b>'+esc(x.name||'(ยังไม่ได้ตั้งชื่อ)')+'</b> '+(x.status==='ready'?'<span class="pill p-open">พร้อมใช้</span>':'<span class="pill p-draft">ฉบับร่าง</span>')+'</div><span class="tb-q-tools"><button class="btn" data-act="tb-edit" data-i="'+i+'"'+lock+'>แก้ไข</button><button class="btn" data-act="tb-copy" data-i="'+i+'">ทำสำเนา</button><button class="btn danger" data-act="tb-rm" data-i="'+i+'"'+lock+'>ลบ</button></span></div><dl class="tpl-kv">'+rows.filter(Boolean).map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl></div>'}).join(''):'<p class="small muted" style="padding:10px">ไม่พบ template ที่ตรงกับคำค้น</p>')+'</div>'+pager('tb-page',tb.page,m.length)}
+  return '<div class="ptest tpl-card"><div class="ptest-h"><div style="min-width:0"><b>'+esc(x.name||'(ยังไม่ได้ตั้งชื่อ)')+'</b> '+(x.status==='ready'?'<span class="pill p-open">พร้อมใช้</span>':'<span class="pill p-draft">ฉบับร่าง</span>')+'</div><span class="tb-q-tools"><button class="btn" data-act="tb-edit" data-i="'+i+'"'+lock+'>แก้ไข</button><button class="btn" data-act="tb-copy" data-i="'+i+'">ใช้เป็นต้นแบบ</button><button class="btn danger" data-act="tb-rm" data-i="'+i+'"'+lock+'>ลบ</button></span></div><dl class="tpl-kv">'+rows.filter(Boolean).map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl></div>'}).join(''):'<p class="small muted" style="padding:10px">ไม่พบ template ที่ตรงกับคำค้น</p>')+'</div>'+pager('tb-page',tb.page,m.length)}
 function viewOpTests(){
  var tb=S.tb;
- var body='<div class="page-head"><div><div class="crumb">ผู้ดำเนินการทดสอบ</div><h1>Template แบบทดสอบ'+tag('FR-04')+'</h1><p class="muted small">Template เป็นของส่วนกลาง ทุกคนนำไปใช้ได้ แก้ไขและลบได้เฉพาะคนสร้าง (ใช้ในโครงการด้วยปุ่ม "จาก template" สำเนาแก้ได้โดยไม่กระทบ template)</p></div><div class="btns"><button class="btn pri" data-act="tb-new">'+I.plus+' สร้างใหม่</button></div></div>'+
+ var body='<div class="page-head"><div><div class="crumb">ผู้ดำเนินการทดสอบ</div><h1>Template แบบทดสอบ'+tag('FR-04')+'</h1><p class="muted small">Template เป็นของส่วนกลาง ทุกคนนำไปใช้ได้ แก้ไขและลบได้เฉพาะคนสร้าง (ใช้ในโครงการด้วยปุ่ม "จาก template" แก้ในโครงการได้โดยไม่กระทบ template)</p></div><div class="btns"><button class="btn pri" data-act="tb-new">'+I.plus+' สร้างใหม่</button></div></div>'+
   '<section class="card"><div class="tb-filter"><input id="tb-q" class="inp" type="search" data-tbq="1" value="'+esc(tb.q)+'" placeholder="ค้นหา ชื่อ รูปแบบ หรือคุณลักษณะ" aria-label="ค้นหา template" autocomplete="off"><select class="inp" data-tbt="1" aria-label="กรองตามรูปแบบ">'+[['','ทุกรูปแบบ'],['hedonic','Hedonic Scale'],['triangle','Triangle Test'],['irp','Ideal Ratio Profile']].map(function(o){return '<option value="'+o[0]+'"'+(tb.ty===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div><div id="tbLibList">'+tbLibList()+'</div></section>';
  return shell('op','op-tests',body);
 }
@@ -1655,7 +1673,7 @@ function tbAct(a,el){
  if(a==='tb-newtype'){var nt=newTemplate(el.dataset.v,'');nt.owner=S.user.u;openEditor('tpl',nt,{isNew:true});return true}
  if((a==='tb-edit'||a==='tb-rm'||a==='tb-rm-ok')&&!tplMine(tb.list[i])){toast('แก้ไขและลบได้เฉพาะคนสร้าง template');return true}
  if(a==='tb-edit'){var o=tb.list[i];openEditor('tpl',JSON.parse(JSON.stringify(o)),{isNew:false,orig:o});return true}
- if(a==='tb-copy'){var c=JSON.parse(JSON.stringify(tb.list[i]));c.name=c.name+' (สำเนา)';c.status='draft';c.used=0;c.owner=S.user.u;openEditor('tpl',c,{isNew:true,from:tb.list[i].name});return true}
+ if(a==='tb-copy'){var c=JSON.parse(JSON.stringify(tb.list[i]));c.name=c.name+' (จากต้นแบบ)';c.status='draft';c.used=0;c.owner=S.user.u;openEditor('tpl',c,{isNew:true,from:tb.list[i].name});return true}
  if(a==='tb-rm'){modal('<h3>ลบ template</h3><p>ลบ "'+esc(tb.list[i].name)+'" ออกจากคลัง? โครงการที่คัดลอกไปแล้วไม่ได้รับผลกระทบ</p><div class="btns" style="justify-content:flex-end"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn danger" data-act="tb-rm-ok" data-i="'+i+'">ลบ</button></div>');return true}
  if(a==='tb-rm-ok'){tb.list.splice(i,1);closeModal();render();toast('ลบ template แล้ว (Demo: ไม่มีการบันทึกจริง)');return true}
  if(a==='ed-cancel'){closeModal();return true}
