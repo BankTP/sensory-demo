@@ -262,6 +262,7 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white
 th{font-weight:600;font-size:.8rem;color:var(--muted);background:var(--surface-2)}
 tbody tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right}
+.tbl-tight th,.tbl-tight td{padding-left:7px;padding-right:7px}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .field label{font-weight:500;font-size:.88rem}
 .field .hint{font-size:.78rem;color:var(--muted)}
@@ -519,6 +520,15 @@ var STATUS={open:['เปิดรับคำตอบ','p-open'],closed:['ป�
 function typeChips(p){return '<span class="chips">'+p.tests.map(function(t){return '<span class="pill p-draft tchip">'+TYPE_SHORT[t.type]+'</span>'}).join('')+'</span>'}
 function statusPill(s){return '<span class="pill '+STATUS[s][1]+'">'+STATUS[s][0]+'</span>'}
 
+/* สถานะการส่งของผู้ทดสอบที่ทำจริงในเดโม (Bank 2026-12-25: ต้องการเวลาจริงของผู้ทดสอบแต่ละคน) จับเวลาตั้งแต่ยืนยันรหัสจนกดส่ง เก็บในหน่วยความจำของหน้าเท่านั้น */
+var SUBS=[];
+function hhmm(){return nowTime().slice(0,5)}
+function fmtDur(ms){var s=Math.max(1,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' นาที'}
+function subStart(P){var t=P.proj.tests[P.ti];subDrop(P);P.sub={at:hhmm(),who:'P'+String((+t.done||0)+1).padStart(3,'0'),code:t.start,dur:'',st:'กำลังทำ',cls:'p-warn',t:t,t0:Date.now()};SUBS.unshift(P.sub)}
+/* ออกก่อนส่ง (ย้อนกลับถึงหน้ากรอกรหัส หรือเริ่มใหม่) ไม่นับเป็นรายการ */
+function subDrop(P){if(P.sub&&!P.submitted){SUBS.splice(SUBS.indexOf(P.sub),1);P.sub=null}}
+function subSend(P){var s=P.sub;if(!s)return;s.dur=fmtDur(Date.now()-s.t0);s.at=hhmm();s.st=S.online?'ส่งสำเร็จ':'รอส่ง';s.cls=S.online?'p-open':'p-warn';SUBS.splice(SUBS.indexOf(s),1);SUBS.unshift(s)}
+function subFlush(){SUBS.forEach(function(s){if(s.st==='รอส่ง'){s.st='ส่งหลังเชื่อมต่อกลับ';s.cls='p-open';addResp(s.t,null)}})}
 var PANELISTS=['P001 กมลวรรณ ส.','P002 ธีรวัฒน์ ก.','P003 ณัฐธิดา พ.','P004 อนุชา ร.','P005 พิมพ์ชนก ท.','P006 วรพล จ.','P007 ศิริพร ม.','P008 ชยพล น.','P009 อรอุมา ว.','P010 ภาณุ ด.','P011 สุภาวดี ล.','P012 เกียรติศักดิ์ บ.'];
 
 /* hedonic mock scores: 27 panelists × 3 samples × 5 attributes */
@@ -831,16 +841,16 @@ function panAct(act,el){
    modal('<div class="pc-confirm"><div class="sample-code pc-big" aria-label="รหัสเริ่มทดสอบ">'+esc(c)+'</div><h3>'+esc(ct.name||TYPE_NAME[ct.type])+'</h3><div class="btns"><button class="btn" data-act="pan-code-cancel">ยกเลิก</button><button class="btn pri" data-act="pan-code-ok">ยืนยัน</button></div></div>');return}
   render();return}
  if(act==='pan-code-cancel'){closeModal();var pi=document.getElementById('pcode');if(pi){pi.focus();pi.select()}return}
- if(act==='pan-code-ok'){var h2=findStart(P.code);closeModal();if(!h2)return;P.proj=h2.p;P.ti=h2.ti;P.step=1;P.ans={};P.idx=0;P.saved=null;render();window.scrollTo(0,0);return}
- if(act==='pan-back'){if(P.step===3&&P.idx>0)P.idx--;else if(P.step===4){P.step=3;P.idx=pScreens(P.proj).length-1}else P.step=Math.max(0,P.step-1);render();return}
+ if(act==='pan-code-ok'){var h2=findStart(P.code);closeModal();if(!h2)return;P.proj=h2.p;P.ti=h2.ti;P.step=1;P.ans={};P.idx=0;P.saved=null;subStart(P);render();window.scrollTo(0,0);return}
+ if(act==='pan-back'){if(P.step===3&&P.idx>0)P.idx--;else if(P.step===4){P.step=3;P.idx=pScreens(P.proj).length-1}else P.step=Math.max(0,P.step-1);if(P.step===0)subDrop(P);render();return}
  if(act==='pan-next'){
   if(P.step===2){var e={};testFields(P.proj.tests[P.ti]).forEach(function(f){if(f.req&&!String(P.info[f.n]||'').trim())e[f.n]=(f.type==='ตัวเลือก'?'กรุณาเลือก':'กรุณากรอก')+f.n});P.infoErr=e;if(Object.keys(e).length){render();return}}
   if(P.step===3&&P.idx<pScreens(P.proj).length-1){P.idx++;render();window.scrollTo(0,0);return}
   P.step++;render();window.scrollTo(0,0);return}
  if(act==='pan-goto'){P.step=3;P.idx=+el.dataset.i;render();return}
  if(act==='pan-confirm'){modal('<h3>ยืนยันส่งคำตอบ?</h3><p class="muted">หลังยืนยันแล้วจะแก้ไขคำตอบไม่ได้ หากต้องการแก้ไขต้องให้ผู้ดำเนินการทดสอบปลดล็อก</p><div class="btns" style="justify-content:flex-end"><button class="btn" data-act="modal-close">ตรวจทานอีกครั้ง</button><button class="btn pri" data-act="pan-submit">ยืนยันส่ง</button></div>');return}
- if(act==='pan-submit'){closeModal();P.submitted=true;var st=P.proj&&P.proj.tests[P.ti];if(S.online&&st&&addResp(st,null))setTimeout(function(){toast(autoMsg(st))},300);render();return}
- if(act==='pan-reset'){S.pan={step:0,code:'',codeErr:'',proj:null,ti:0,consent:false,info:{},infoErr:{},idx:0,ans:{},saved:null,submitted:false};render();return}
+ if(act==='pan-submit'){closeModal();P.submitted=true;subSend(P);var st=P.proj&&P.proj.tests[P.ti];if(S.online&&st&&addResp(st,null))setTimeout(function(){toast(autoMsg(st))},300);render();return}
+ if(act==='pan-reset'){subDrop(P);S.pan={step:0,code:'',codeErr:'',proj:null,ti:0,consent:false,info:{},infoErr:{},idx:0,ans:{},saved:null,submitted:false};render();return}
  if(act==='hed'){P.ans[el.dataset.k]=+el.dataset.v;P.saved=nowTime();render();return}
  if(act==='tri'){P.ans['tri'+el.dataset.ti]=el.dataset.v;P.saved=nowTime();render();return}
 }
@@ -865,14 +875,16 @@ function viewOpDash(){
   kpi('โครงการที่เปิดรับคำตอบ',open.length,'จากทั้งหมด '+PROJECTS.length+' โครงการ')+
   kpi('คำตอบที่ส่งแล้ว (โครงการที่เปิด)',open.reduce(function(a,p){return a+projDone(p)},0),'เป้าหมายรวมทุกแบบทดสอบ '+open.reduce(function(a,p){return a+projMax(p)},0)+' คำตอบ')+
   (function(){var b=CLIENTS.filter(clientBusy).map(function(r){return r[0]});return kpi('กำลังทำแบบทดสอบอยู่',b.length,b.length?b.join(', '):'ไม่มีเครื่องที่กำลังทำ')})()+
-  kpi('คำตอบรอส่ง (ออฟไลน์)',0,'ทุกเครื่องส่งครบแล้ว')+
+  (function(){var q=SUBS.filter(function(s){return s.st==='รอส่ง'}).length;return kpi('คำตอบรอส่ง (ออฟไลน์)',q,q?'จะส่งเมื่อเชื่อมต่อกลับ':'ทุกเครื่องส่งครบแล้ว')})()+
  '</div>'+
  '<section class="card"><div class="card-h"><h3>โครงการที่เปิดรับคำตอบ</h3><a href="#op-projects" class="small" style="color:var(--accent)">ดูทั้งหมด</a></div><div class="tbl-wrap"><table><thead><tr><th>โครงการ</th><th>รูปแบบ</th><th>ช่วงเวลา</th><th>ความคืบหน้า</th><th class="r">ผู้ตอบ / เป้าหมาย (ต่อแบบทดสอบ)</th><th></th></tr></thead><tbody>'+
  open.map(function(p){var pc=Math.round(projDone(p)/Math.max(1,projMax(p))*100);return '<tr><td><a href="#op-project" data-act="open-proj" data-id="'+p.id+'" style="color:var(--ink);font-weight:500">'+esc(p.name)+'</a><div class="small muted mono">'+p.id+'</div>'+runLine(p)+'</td><td>'+typeChips(p)+'</td><td class="small">'+p.from+' – '+p.to+'</td><td><div class="prog"><i style="width:'+pc+'%"></i></div></td><td class="r">'+testProgList(p)+'</td><td><a class="btn" href="#op-project" data-act="open-proj" data-tab="results" data-id="'+p.id+'">'+I.chart+'ดูผล</a></td></tr>'}).join('')+
  '</tbody></table></div></section>'+
- '<div class="grid g2"><section class="card"><div class="card-h"><h3>สถานะการส่งล่าสุด</h3></div><div class="tbl-wrap"><table><thead><tr><th>เวลา</th><th>ผู้ทดสอบ</th><th>โครงการ</th><th>สถานะ</th></tr></thead><tbody>'+
- [['14:52','P027','PRJ-2569-014','ส่งสำเร็จ','p-open'],['14:49','P018','PRJ-2569-016','ส่งสำเร็จ','p-open'],['14:41','P026','PRJ-2569-014','กำลังทำ','p-warn'],['14:37','P030','PRJ-2569-015','ส่งสำเร็จ','p-open'],['14:30','P017','PRJ-2569-016','ส่งหลังเชื่อมต่อกลับ','p-open']].map(function(r){return '<tr><td class="num">'+r[0]+'</td><td class="mono">'+r[1]+'</td><td class="mono small">'+r[2]+'</td><td><span class="pill '+r[4]+'">'+r[3]+'</span></td></tr>'}).join('')+
- '</tbody></table></div></section>'+
+ '<div class="grid g2"><section class="card"><div class="card-h"><h3>สถานะการส่งล่าสุด</h3></div><div class="tbl-wrap"><table class="tbl-tight"><thead><tr><th>เวลา</th><th>ผู้ทดสอบ</th><th>รหัสแบบทดสอบ</th><th>เวลาที่ใช้</th><th>สถานะ</th></tr></thead><tbody>';
+ var rows=[['14:52','P027','2635','6:24 นาที','ส่งสำเร็จ','p-open'],['14:49','P018','3348','8:05 นาที','ส่งสำเร็จ','p-open'],['14:41','P026','2635','','กำลังทำ','p-warn'],['14:37','P030','7306','4:48 นาที','ส่งสำเร็จ','p-open'],['14:30','P017','3348','7:31 นาที','ส่งหลังเชื่อมต่อกลับ','p-open']];
+ rows=SUBS.map(function(s){return [s.at,s.who,s.code,s.dur,s.st,s.cls]}).concat(rows).slice(0,5);
+ body+=rows.map(function(r){return '<tr><td class="num">'+r[0]+'</td><td class="mono">'+r[1]+'</td><td><span class="code-chip">'+r[2]+'</span></td><td class="num small" style="white-space:nowrap">'+(r[3]||'<span class="muted">–</span>')+'</td><td><span class="pill '+r[5]+'">'+r[4]+'</span></td></tr>'}).join('');
+ body+='</tbody></table></div></section>'+
  '<section class="card"><div class="card-h"><h3>เครื่อง Client ในห้องทดสอบ</h3></div>'+clientList()+'</section></div>';
  return shell('op','op-dashboard',body);
 }
@@ -1921,7 +1933,7 @@ document.addEventListener('change',function(e){
  if(tbChange(t))return;
  if(t.id==='es-n'&&S.ed){var dn=S.ed.draft,nn=+t.value;if(!setSampleCount(dn,nn)){toast('จำนวนตัวอย่างต้องเป็นจำนวนเต็ม 1 ถึง '+MAX_SAMPLES);t.value=dn.samples.length;return}setTimeout(rr,0);return}
  if(t.id==='consent'){S.pan.consent=t.checked;render();return}
- if(t.id==='netToggle'){S.online=!t.checked;render();toast(S.online?'เชื่อมต่อ Server กลับมาแล้ว ส่งคำตอบที่ค้างอยู่ให้อัตโนมัติ':'จำลอง LAN ขัดข้อง: คำตอบจะถูกเก็บไว้ในเครื่อง');return}
+ if(t.id==='netToggle'){S.online=!t.checked;if(S.online)subFlush();render();toast(S.online?'เชื่อมต่อ Server กลับมาแล้ว ส่งคำตอบที่ค้างอยู่ให้อัตโนมัติ':'จำลอง LAN ขัดข้อง: คำตอบจะถูกเก็บไว้ในเครื่อง');return}
  if(t.id==='projPick'){S.opProj=t.value;S.opTest=0;S.ptCodes=-1;S.unlock=null;render();return}
  if(t.id==='repPick'){S.rep.proj=t.value;S.rep.ti=0;render();return}
  if(t.dataset.pick!=null){var e0=S.ed,pr0=edProds(e0)[+t.dataset.pick];pickToggle(e0,pr0.name,t.checked);rr();return}
