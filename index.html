@@ -1150,17 +1150,7 @@ function xlsxBlob(sheets){ /* สร้างไฟล์ .xlsx จริง (Of
   ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
   ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']
  ].concat(sheets.map(function(s,i){return ['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(s)]}));
- var T=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
- function crc(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
- var parts=[],cen=[],off=0;
- function u16(v){return [v&255,(v>>8)&255]}function u32(v){return [v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]}
- files.forEach(function(f){var nm=enc.encode(f[0]),d=enc.encode(f[1]),c=crc(d);
-  var lh=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(nm.length),u16(0)));
-  cen.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
-  parts.push(lh,nm,d);off+=lh.length+nm.length+d.length});
- var cs=cen.reduce(function(a,b){return a+b.length},0);
- var end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0)));
- return new Blob(parts.concat(cen,[end]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ return zipBlob(files);
 }
 function orderXlsx(x,prev){ /* ส่งออกลำดับการเสิร์ฟของแบบทดสอบเดียวเป็นไฟล์ Excel (FR-16/FR-30) */
  var rows=planRows(x),tri=x.type==='triangle',odd=tri?(x.samples.filter(function(s){return s.role==='B'})[0]||x.samples[2]||{}).code:null;
@@ -1177,6 +1167,299 @@ function orderXlsx(x,prev){ /* ส่งออกลำดับการเส�
  var fn=('ลำดับเสิร์ฟ_'+(x.start||'')+'_'+TYPE_NAME[x.type]+(x.name?'_'+x.name:'')).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,'_').slice(0,80)+'.xlsx';
  var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);
  toast('ดาวน์โหลด '+fn+' แล้ว (Demo: ไฟล์ Excel จริง 3 ชีต)');
+}
+/* ---------------- รายงานผลเป็นไฟล์ Excel (FR-25..31) ---------------- */
+/* รูปแบบเดียวกับที่โปรแกรมจริงจะใช้: ชีตเรียงตามความสำคัญ ตารางมีเส้นกรอบ ทศนิยมตรงแนว กราฟอยู่ใต้ตาราง */
+var XR={accent:'1D6A53',fill:'E8EFE9',line:'C9D3CB',muted:'5B665F',
+ bar:['4AA585','E2A857','6C9FDB','DE7B72','9A83CF','8FAE4C'],ln:['1D6A53','C08A2E','3B6EA8','A8483B','6B5B95','5F7D3A']};
+function xEsc(v){return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function xCol(n){var t='';while(n){var m=(n-1)%26;t=String.fromCharCode(65+m)+t;n=(n-m-1)/26}return t} /* 1 = A */
+function xSheet(name){return {name:name,cells:{},merges:[],widths:{},heights:{},freeze:null,landscape:false,row:1,charts:[]}}
+function xCell(sh,r,c){var row=sh.cells[r]||(sh.cells[r]={});return row[c]||(row[c]={v:null,s:{}})}
+function xPut(sh,r,c,v,fmt){var x=xCell(sh,r,c);x.v=v===undefined?null:v;if(fmt&&typeof v==='number')x.s.fmt=fmt;return x}
+function xRow(sh,r,c,values,fmt){values.forEach(function(v,i){xPut(sh,r,c+i,v,fmt)})}
+function xMerge(sh,r1,c1,r2,c2){if(r2>r1||c2>c1)sh.merges.push([r1,c1,r2,c2])}
+function xArea(sh,r,c){for(var i=0;i<sh.merges.length;i++){var m=sh.merges[i];if(r>=m[0]&&r<=m[2]&&c>=m[1]&&c<=m[3])return m}return [r,c,r,c]}
+function xTitle(sh,text){var x=xPut(sh,sh.row,1,text);x.s.b=1;x.s.sz=13;x.s.color=XR.accent;sh.row+=2}
+function xSub(sh,text){xPut(sh,sh.row,1,text).s.b=1;sh.row++}
+function xNote(sh,text){xPut(sh,sh.row,1,text).s.color=XR.muted;sh.row++}
+/* เส้นกรอบและหัวตาราง; คอลัมน์หลังป้ายชื่อจัดกลาง คอลัมน์ที่มีทศนิยมจัดให้จุดตรงกัน */
+function xFrame(sh,top,bottom,cols,headerRows,labels){
+ headerRows=headerRows||1;if(labels===undefined)labels=1;
+ for(var r=top;r<=bottom;r++)for(var c=1;c<=cols;c++){var s=xCell(sh,r,c).s;s.border=1;s.vc=1;
+  if(r<top+headerRows){s.fill=XR.fill;s.b=1;s.wrap=1}
+  if(c>labels)s.h='center'}
+ for(var k=labels+1;k<=cols;k++)xDecimals(sh,top+headerRows,bottom,k);
+}
+function xDecimals(sh,top,bottom,col){
+ var list=[];for(var r=top;r<=bottom;r++){var x=xCell(sh,r,col);if(x.v!==null&&x.v!=='')list.push(x)}
+ function dec(x){return typeof x.v==='number'&&(x.s.fmt==='0.00'||x.v!==Math.floor(x.v))}
+ function decText(x){return typeof x.v==='string'&&(x.v.indexOf('±')>=0||x.v.charAt(0)==='<')}
+ if(!list.some(function(x){return dec(x)||decText(x)}))return;
+ list.forEach(function(x){if(typeof x.v==='number')x.s.fmt=dec(x)?'0.00':'0_._0_0';else if(!decText(x))return;x.s.h='right';x.s.font='Arial'});
+}
+/* เยื้องค่าที่ชิดขวาเข้าหากลางช่อง เท่ากันทั้งคอลัมน์ จุดทศนิยมจึงยังตรงกัน */
+function xBalance(sh){
+ var groups={};
+ Object.keys(sh.cells).forEach(function(r){Object.keys(sh.cells[r]).forEach(function(c){var x=sh.cells[r][c];if(x.s.h!=='right'||x.v===null)return;var m=xArea(sh,+r,+c),key=m[1]+':'+m[3];(groups[key]||(groups[key]={from:m[1],to:m[3],list:[]})).list.push(x)})});
+ Object.keys(groups).forEach(function(key){var g=groups[key],w=0,longest=0;for(var c=g.from;c<=g.to;c++)w+=sh.widths[c]||8.43;
+  g.list.forEach(function(x){longest=Math.max(longest,(typeof x.v==='number'?x.v.toFixed(2):x.v).length)});
+  var ind=Math.max(0,Math.min(15,Math.floor((w-longest)/2/1.3)));g.list.forEach(function(x){x.s.ind=ind})});
+}
+function xMaxCol(sh){var n=1;Object.keys(sh.cells).forEach(function(r){Object.keys(sh.cells[r]).forEach(function(c){n=Math.max(n,+c)})});return n}
+function xWidths(sh,rest,lead){var last=Math.max(lead.length,xMaxCol(sh));for(var c=1;c<=last;c++)sh.widths[c]=c<=lead.length?lead[c-1]:rest}
+function xFit(sh){
+ var longest={};
+ Object.keys(sh.cells).forEach(function(r){Object.keys(sh.cells[r]).forEach(function(c){var v=sh.cells[r][c].v,m=xArea(sh,+r,+c);if(v===null||m[3]>m[1])return;
+  String(v).split('\n').forEach(function(line){var len=line.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,'').length;longest[c]=Math.max(longest[c]||0,len)})})});
+ for(var c=1;c<=xMaxCol(sh);c++)sh.widths[c]=Math.max(9,Math.min(40,(longest[c]||0)*1.1+2));
+}
+function zipBlob(files,type){
+ var enc=new TextEncoder(),T=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+ function crc(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+ var parts=[],cen=[],off=0;
+ function u16(v){return [v&255,(v>>8)&255]}function u32(v){return [v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]}
+ files.forEach(function(f){var nm=enc.encode(f[0]),d=enc.encode(f[1]),c=crc(d);
+  var lh=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(nm.length),u16(0)));
+  cen.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nm);
+  parts.push(lh,nm,d);off+=lh.length+nm.length+d.length});
+ var cs=cen.reduce(function(a,b){return a+b.length},0);
+ var end=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0)));
+ return new Blob(parts.concat(cen,[end]),{type:type||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xStyles(){ /* เก็บรูปแบบที่ใช้จริง แล้วเขียน styles.xml */
+ var fonts=['<font><sz val="11"/><name val="Tahoma"/></font>'],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],
+  fmts=['0.00','0_._0_0'],xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'],seen={};
+ function idx(list,xml){var i=list.indexOf(xml);if(i<0){i=list.length;list.push(xml)}return i}
+ return {
+  id:function(s){
+   var font='<font>'+(s.b?'<b/>':'')+'<sz val="'+(s.sz||11)+'"/>'+(s.color?'<color rgb="FF'+s.color+'"/>':'')+'<name val="'+(s.font||'Tahoma')+'"/></font>';
+   var f=idx(fonts,font),fl=s.fill?idx(fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+s.fill+'"/><bgColor indexed="64"/></patternFill></fill>'):0,
+    nf=s.fmt?164+fmts.indexOf(s.fmt):0,bd=s.border?1:0;
+   var al=(s.h?' horizontal="'+s.h+'"':'')+(s.vc?' vertical="center"':'')+(s.wrap?' wrapText="1"':'')+(s.ind?' indent="'+s.ind+'"':'');
+   var xml='<xf numFmtId="'+nf+'" fontId="'+f+'" fillId="'+fl+'" borderId="'+bd+'" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"'+(al?' applyAlignment="1"><alignment'+al+'/></xf>':'/>');
+   return seen[xml]!==undefined?seen[xml]:(seen[xml]=idx(xfs,xml))},
+  xml:function(){var side=function(n){return '<'+n+' style="thin"><color rgb="FF'+XR.line+'"/></'+n+'>'};
+   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2">'+fmts.map(function(f,i){return '<numFmt numFmtId="'+(164+i)+'" formatCode="'+f+'"/>'}).join('')+'</numFmts><fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="'+fills.length+'">'+fills.join('')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>'+side('left')+side('right')+side('top')+side('bottom')+'<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+xfs.length+'">'+xfs.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}
+ };
+}
+function xSheetXml(sh,styles){
+ var rows=Object.keys(sh.cells).map(Number).sort(function(a,b){return a-b});
+ var pane=sh.freeze?'<pane'+(sh.freeze[1]?' xSplit="'+sh.freeze[1]+'"':'')+' ySplit="'+sh.freeze[0]+'" topLeftCell="'+xCol(sh.freeze[1]+1)+(sh.freeze[0]+1)+'" activePane="'+(sh.freeze[1]?'bottomRight':'bottomLeft')+'" state="frozen"/>':'';
+ var cols=Object.keys(sh.widths).map(Number).sort(function(a,b){return a-b});
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0">'+pane+'</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>'+
+  (cols.length?'<cols>'+cols.map(function(c){return '<col min="'+c+'" max="'+c+'" width="'+sh.widths[c]+'" customWidth="1"/>'}).join('')+'</cols>':'')+'<sheetData>'+
+  rows.map(function(r){return '<row r="'+r+'"'+(sh.heights[r]?' ht="'+sh.heights[r]+'" customHeight="1"':'')+'>'+Object.keys(sh.cells[r]).map(Number).sort(function(a,b){return a-b}).map(function(c){
+    var x=sh.cells[r][c],ref=' r="'+xCol(c)+r+'"',st=styles.id(x.s),s=st?' s="'+st+'"':'';
+    if(x.v===null||x.v==='')return '<c'+ref+s+'/>';
+    return typeof x.v==='number'?'<c'+ref+s+'><v>'+(Math.round(x.v*1e4)/1e4)+'</v></c>':'<c'+ref+s+' t="inlineStr"><is><t xml:space="preserve">'+xEsc(x.v)+'</t></is></c>'}).join('')+'</row>'}).join('')+'</sheetData>'+
+  (sh.merges.length?'<mergeCells count="'+sh.merges.length+'">'+sh.merges.map(function(m){return '<mergeCell ref="'+xCol(m[1])+m[0]+':'+xCol(m[3])+m[2]+'"/>'}).join('')+'</mergeCells>':'')+
+  '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="'+(sh.landscape?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="0"/>'+
+  (sh.charts.length?'<drawing r:id="rId1"/>':'')+'</worksheet>';
+}
+var X_CHART_ROWS=17;
+function xChartXml(sheetName,ch){
+ var first=ch.firstRow,last=first+ch.categories.length-1;
+ function points(values){return '<c:ptCount val="'+values.length+'"/>'+values.map(function(v,i){return v===null?'':'<c:pt idx="'+i+'"><c:v>'+v+'</c:v></c:pt>'}).join('')}
+ function num(v){return typeof v==='number'?Math.round(v*1e4)/1e4:null}
+ function ref(col,values){return "<c:numRef><c:f>'"+sheetName+"'!$"+col+'$'+first+':$'+col+'$'+last+'</c:f><c:numCache><c:formatCode>General</c:formatCode>'+points(values.map(num))+'</c:numCache></c:numRef>'}
+ var cats="<c:cat><c:strRef><c:f>'"+sheetName+"'!$A$"+first+':$A$'+last+'</c:f><c:strCache>'+points(ch.categories.map(xEsc))+'</c:strCache></c:strRef></c:cat>';
+ var series=ch.series.map(function(s,i){
+  var col=ch.column(i),color='<a:srgbClr val="'+(ch.radar?XR.ln:XR.bar)[i%6]+'"/>';
+  var look=ch.radar?'<c:spPr><a:ln w="28575"><a:solidFill>'+color+'</a:solidFill></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="6"/></c:marker>'
+   :'<c:spPr><a:solidFill>'+color+'</a:solidFill><a:ln w="12700"><a:solidFill><a:srgbClr val="'+XR.ln[i%6]+'"/></a:solidFill></a:ln></c:spPr><c:invertIfNegative val="0"/>';
+  var bars='';
+  if(s.spread){var src=ref(xCol(col+1),s.spread);bars='<c:errBars><c:errBarType val="both"/><c:errValType val="cust"/><c:noEndCap val="0"/><c:plus>'+src+'</c:plus><c:minus>'+src+'</c:minus><c:spPr><a:ln w="12700"><a:solidFill><a:srgbClr val="595959"/></a:solidFill></a:ln></c:spPr></c:errBars>'}
+  return '<c:ser><c:idx val="'+i+'"/><c:order val="'+i+'"/><c:tx><c:strRef><c:f>\''+sheetName+"'!$"+xCol(col)+'$'+ch.headerRow+'</c:f><c:strCache>'+points([xEsc(s.name)])+'</c:strCache></c:strRef></c:tx>'+look+bars+cats+'<c:val>'+ref(xCol(col),s.values)+'</c:val></c:ser>'}).join('');
+ var plot=ch.radar?'<c:radarChart><c:radarStyle val="marker"/><c:varyColors val="0"/>'+series+'<c:axId val="1"/><c:axId val="2"/></c:radarChart>'
+  :'<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>'+series+'<c:gapWidth val="80"/><c:overlap val="-15"/><c:axId val="1"/><c:axId val="2"/></c:barChart>';
+ var reach=0;ch.series.forEach(function(s){if(s.spread)s.values.forEach(function(v,i){reach=Math.max(reach,(v||0)+(s.spread[i]||0))})});
+ var max=ch.max?'<c:max val="'+Math.max(ch.max,Math.ceil(reach))+'"/>':'';
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="th-TH" sz="1200" b="1"/><a:t>'+xEsc(ch.title)+'</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>'+plot+
+  '<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/>'+(ch.radar?'<c:majorGridlines/>':'')+'<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="2"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>'+
+  '<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/>'+max+'<c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="1"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
+}
+function xBook(sheets){
+ var styles=xStyles(),ns='http://schemas.openxmlformats.org/',rel=ns+'officeDocument/2006/relationships/',pre='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ct='application/vnd.openxmlformats-officedocument.';
+ function rels(list){return pre+'<Relationships xmlns="'+ns+'package/2006/relationships">'+list.map(function(r,i){return '<Relationship Id="rId'+(i+1)+'" Type="'+rel+r[0]+'" Target="'+r[1]+'"/>'}).join('')+'</Relationships>'}
+ var files=[],over=['<Override PartName="/xl/workbook.xml" ContentType="'+ct+'spreadsheetml.sheet.main+xml"/>','<Override PartName="/xl/styles.xml" ContentType="'+ct+'spreadsheetml.styles+xml"/>'],drawings=0,charts=0;
+ sheets.forEach(function(sh,i){
+  over.push('<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+ct+'spreadsheetml.worksheet+xml"/>');
+  files.push(['xl/worksheets/sheet'+(i+1)+'.xml',xSheetXml(sh,styles)]);
+  if(!sh.charts.length)return;
+  var d=++drawings,anchors='',targets=[];
+  sh.charts.forEach(function(ch,k){var n=++charts,row=ch.firstRow+ch.categories.length,cols=Math.max(ch.columns,5); /* หมุดนับแถวจาก 0: เว้นหนึ่งแถวใต้ตาราง */
+   over.push('<Override PartName="/xl/charts/chart'+n+'.xml" ContentType="'+ct+'drawingml.chart+xml"/>');
+   files.push(['xl/charts/chart'+n+'.xml',xChartXml(sh.name,ch)]);targets.push(['chart','../charts/chart'+n+'.xml']);
+   anchors+='<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+row+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>'+cols+'</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+(row+X_CHART_ROWS)+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="'+(k+2)+'" name="Chart '+(k+1)+'"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="'+ns+'drawingml/2006/chart"><c:chart xmlns:c="'+ns+'drawingml/2006/chart" r:id="rId'+(k+1)+'"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>'});
+  over.push('<Override PartName="/xl/drawings/drawing'+d+'.xml" ContentType="'+ct+'drawing+xml"/>');
+  files.push(['xl/drawings/drawing'+d+'.xml',pre+'<xdr:wsDr xmlns:xdr="'+ns+'drawingml/2006/spreadsheetDrawing" xmlns:a="'+ns+'drawingml/2006/main" xmlns:r="'+ns+'officeDocument/2006/relationships">'+anchors+'</xdr:wsDr>'],
+   ['xl/drawings/_rels/drawing'+d+'.xml.rels',rels(targets)],['xl/worksheets/_rels/sheet'+(i+1)+'.xml.rels',rels([['drawing','../drawings/drawing'+d+'.xml']])]);
+ });
+ files.unshift(['[Content_Types].xml',pre+'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+over.join('')+'</Types>'],
+  ['_rels/.rels',rels([['officeDocument','xl/workbook.xml']])],
+  ['xl/workbook.xml',pre+'<workbook xmlns="'+ns+'spreadsheetml/2006/main" xmlns:r="'+ns+'officeDocument/2006/relationships"><sheets>'+sheets.map(function(s,i){return '<sheet name="'+xEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels',rels(sheets.map(function(s,i){return ['worksheet','worksheets/sheet'+(i+1)+'.xml']}).concat([['styles','styles.xml']]))],
+  ['xl/styles.xml','']);
+ files.forEach(function(f){if(f[0]==='xl/styles.xml')f[1]=styles.xml()});
+ return zipBlob(files);
+}
+/* คำตอบจำลองรายคนของแบบทดสอบ: ค่าเฉลี่ยตรงกับที่หน้าผลการทดสอบแสดง */
+function xAnswers(x){
+ var plan=planRows(x),out={tri:x.type==='triangle',irp:x.type==='irp',n:0,val:{},picks:[]},codes=x.samples.map(function(s){return s.code});
+ if(x.type==='hedonic'){
+  codes.forEach(function(c){if(HED[c]){out.n=Math.max(out.n,HED[c][0].length);out.val[c]=x.attrs.map(function(a,ai){return HED[c][ai]||[]})}});
+ } else if(x.type==='irp'){
+  var r=rng(99);out.n=+x.done||0;
+  /* ค่ารายคนกระจายเป็นคู่ บวกและลบเท่ากัน ค่าเฉลี่ยจึงตรงกับค่าในรายงาน */
+  function spread(mean){var a=[],i,d;for(i=0;i+1<out.n;i+=2){d=Math.round(r()*15)/10;a.push(Math.round((mean+d)*100)/100,Math.round((mean-d)*100)/100)}if(a.length<out.n)a.push(mean);return a}
+  codes.forEach(function(c){out.val[c]=x.attrs.map(function(a,ai){var d=IRP_DATA[ai];return d&&d['s'+c]!=null?[spread(d['s'+c]),spread(d['i'+c])]:[[],[]]})});
+ } else {
+  var t=TRI_BY[x.id]||TRI_BY['PRJ-2569-015'],pool=[];out.n=t.n;
+  codes.forEach(function(c){for(var i=0;i<(t.pick[c]||0);i++)pool.push(c)});
+  out.picks=shuffle(pool,rng(5));
+ }
+ out.panel=[];for(var i=0;i<out.n;i++)out.panel.push({pid:'P'+String(i+1).padStart(3,'0'),order:plan[i]?plan[i].o:codes});
+ return out;
+}
+function xReport(p,ti){
+ var x=TV(p,ti),A=xAnswers(x),codes=x.samples.map(function(s){return s.code}),method=TYPE_NAME[x.type];
+ var title=x.name?x.name+' ('+method+')':method,label=function(s){return s.code+' · '+pname(s.name)};
+ var odd=x.type==='triangle'?x.samples[2]:null;
+ function nm(c){return pname(sampleOf(x,c).name||'')}
+ function val(c,ai,i,part){var v=A.val[c];if(!v)return null;var y=A.irp?v[ai][part][i]:v[ai][i];return y===undefined?null:y}
+ function meanOf(a){return a&&a.length?mean(a):null}function sdOf(a){return a&&a.length>1?sd(a):null}
+ var sum=xSheet('สรุปโครงการ'),chart=xSheet('กราฟ'),stat=xSheet('สถิติ'),bys=xSheet('รายตัวอย่าง'),bya=xSheet('รายคุณลักษณะ'),ind=xSheet('รายบุคคล'),raw=xSheet('ข้อมูลดิบ'),hist=xSheet('ประวัติแก้ไข');
+
+ /* 1. สรุปโครงการ */
+ var st={open:'ดำเนินการอยู่',closed:'ปิดโครงการแล้ว',draft:'ฉบับร่าง (ยังไม่เปิดรับคำตอบ)'};
+ function block(head,list){var top=sum.row;xPut(sum,sum.row,1,head);xMerge(sum,sum.row,1,sum.row,2);sum.row++;
+  list.forEach(function(l){xPut(sum,sum.row,1,l[0]);xPut(sum,sum.row,2,l[1]);sum.row++});
+  xFrame(sum,top,sum.row-1,2,1,2);
+  for(var r=top;r<sum.row;r++){[1,2].forEach(function(c){var s=xCell(sum,r,c).s;s.wrap=1});xCell(sum,r,2).s.h='left';if(r>top)xCell(sum,r,1).s.b=1}
+  sum.row++}
+ block('ข้อมูลโครงการ',[['ชื่อโครงการ',p.name],['รายละเอียด',p.desc||DEF_DESC],['ชุดทดสอบ',method],['วันเริ่ม',p.from],['วันสิ้นสุด',p.to],['จำนวนผู้ทดสอบที่กำหนด',+x.max||0],['สถานะ',st[p.status]],['เจ้าของโครงการ',p.owner],['ส่งคำตอบแล้ว (ครั้ง)',A.n],['สร้างรายงานเมื่อ',new Date().toLocaleString('th-TH')]]);
+ var info=[['ชื่อแบบทดสอบ',x.name||method],['รหัสเริ่มทดสอบ',x.start||'—'],['รูปแบบการทดสอบ',method],['จำนวนผู้ทดสอบที่กำหนด',+x.max||0],['ส่งคำตอบแล้ว',A.n]];
+ if(x.type==='hedonic')info.push(['ระดับ Hedonic',hedPoints(x)]);
+ info.push(['ลำดับการเสิร์ฟ',orderMode(x)],['ตัวอย่าง',x.samples.map(function(s){return pname(s.name)+' ('+s.code+(s.note?', '+s.note:'')+')'}).join(', ')]);
+ if(x.attrs.length)info.push(['คุณลักษณะ',x.attrs.join(', ')]);
+ block('ชุดที่ '+(ti+1),info);
+ xWidths(sum,62,[32,62]);
+
+ /* 2. กราฟ: ตารางตัวเลขแล้วตามด้วยกราฟ */
+ chart.landscape=true;xTitle(chart,title);
+ function table(heading,catName,cats,series,max,radar,decimals){
+  var spread=series.some(function(s){return s.spread}),step=spread?2:1,head=chart.row;
+  var ch={title:heading,radar:radar,categories:cats,series:series,max:max,headerRow:head,firstRow:head+step,columns:1+series.length*step,column:function(i){return 2+i*step}};
+  xPut(chart,head,1,catName);cats.forEach(function(c,i){xPut(chart,ch.firstRow+i,1,c)});
+  series.forEach(function(s,k){var col=ch.column(k);xPut(chart,head,col,s.name);
+   if(spread){xMerge(chart,head,col,head,col+1);xPut(chart,head+1,col,'ค่าเฉลี่ย');xPut(chart,head+1,col+1,'SD')}
+   s.values.forEach(function(v,i){xPut(chart,ch.firstRow+i,col,v,decimals?'0.00':null);if(s.spread)xPut(chart,ch.firstRow+i,col+1,s.spread[i],'0.00')})});
+  if(spread)xMerge(chart,head,1,head+1,1);
+  var last=ch.firstRow+cats.length-1;xFrame(chart,head,last,ch.columns,step);
+  chart.charts.push(ch);chart.row=last+2+X_CHART_ROWS+2;
+ }
+ if(x.type==='hedonic'){
+  table('ค่าเฉลี่ยความชอบรายคุณลักษณะ (± SD): '+title,'คุณลักษณะ',x.attrs,x.samples.map(function(s){return {name:label(s),values:x.attrs.map(function(a,ai){return meanOf(A.val[s.code]&&A.val[s.code][ai])}),spread:x.attrs.map(function(a,ai){return sdOf(A.val[s.code]&&A.val[s.code][ai])})}}),hedPoints(x),false,true);
+ } else if(x.type==='irp'){
+  x.samples.forEach(function(s){table('Sample เทียบ Ideal (ซม.): '+label(s),'คุณลักษณะ',x.attrs,[0,1].map(function(part){return {name:part?'Ideal':'Sample',values:x.attrs.map(function(a,ai){var d=IRP_DATA[ai];return d?d[(part?'i':'s')+s.code]:null})}}),10,x.attrs.length>=3,true)});
+ } else {
+  var right=A.picks.filter(function(c){return c===odd.code}).length;
+  table('จำนวนผู้ตอบถูกและผิด: '+title,'ผล',['ตอบถูก','ตอบผิด'],[{name:'จำนวนคน',values:[right,A.n-right]}],null,false,false);
+  table('ตัวอย่างที่ผู้ทดสอบเลือกว่าต่าง: '+title,'ตัวอย่าง',x.samples.map(label),[{name:'จำนวนคน',values:codes.map(function(c){return A.picks.filter(function(y){return y===c}).length})}],null,false,false);
+ }
+ xWidths(chart,12,[24]);for(var cc=2;cc<=5;cc++)chart.widths[cc]=12;
+
+ /* 3. สถิติ */
+ xTitle(stat,title);
+ function at(i){return 3+i*2}
+ function heads(r){x.samples.forEach(function(s,i){xPut(stat,r,at(i),label(s));xMerge(stat,r,at(i),r,at(i)+1)});stat.heights[r]=30}
+ if(x.type==='hedonic'){
+  var cols=2+x.samples.length*2,top;
+  xSub(stat,'ค่าเฉลี่ย ± ส่วนเบี่ยงเบนมาตรฐาน');top=stat.row;xPut(stat,top,1,'คุณลักษณะ');xMerge(stat,top,1,top,2);heads(stat.row++);
+  x.attrs.forEach(function(a,ai){xPut(stat,stat.row,1,a);xMerge(stat,stat.row,1,stat.row,2);
+   x.samples.forEach(function(s,i){var d=A.val[s.code]&&A.val[s.code][ai],m=meanOf(d),v=sdOf(d);xPut(stat,stat.row,at(i),m===null?'—':f2(m)+' ± '+(v===null?'—':f2(v)));xMerge(stat,stat.row,at(i),stat.row,at(i)+1)});stat.row++});
+  xFrame(stat,top,stat.row-1,cols,1,2);stat.row++;
+  var pts=hedPoints(x);
+  x.attrs.forEach(function(a,ai){
+   xSub(stat,'ความถี่และร้อยละ: '+a);top=stat.row;xRow(stat,top,1,['คะแนน','ระดับ']);heads(top);
+   x.samples.forEach(function(s,i){xRow(stat,top+1,at(i),['จำนวน','ร้อยละ'])});xMerge(stat,top,1,top+1,1);xMerge(stat,top,2,top+1,2);stat.row=top+2;
+   for(var score=pts;score>=1;score--){xRow(stat,stat.row,1,[score,pts===9?HED_LABELS[score-1]:'']);
+    x.samples.forEach(function(s,i){var d=A.val[s.code]&&A.val[s.code][ai];if(!d||!d.length)return;var c=d.filter(function(v){return v===score}).length;xPut(stat,stat.row,at(i),c);xPut(stat,stat.row,at(i)+1,100*c/d.length,'0.00')});stat.row++}
+   xPut(stat,stat.row,1,'รวม (N)');xMerge(stat,stat.row,1,stat.row,2);
+   x.samples.forEach(function(s,i){var d=A.val[s.code]&&A.val[s.code][ai];if(!d||!d.length)return;xPut(stat,stat.row,at(i),d.length);xPut(stat,stat.row,at(i)+1,100,'0.00')});
+   for(var c=1;c<=cols;c++)xCell(stat,stat.row,c).s.b=1;
+   xFrame(stat,top,stat.row,cols,2,2);for(var r=top+2;r<stat.row;r++)xCell(stat,r,1).s.h='center';
+   stat.row+=2});
+ } else if(x.type==='irp'){
+  var first=stat.row;xRow(stat,first,1,['คุณลักษณะ',null,'ตัวอย่าง','N','Sample','Ideal','ผลต่าง','อัตราส่วน','การแปลผล']);xMerge(stat,first,1,first,2);stat.row++;
+  x.samples.forEach(function(s){x.attrs.forEach(function(a,ai){var d=IRP_DATA[ai];if(!d||d['s'+s.code]==null)return;var sv=d['s'+s.code],iv=d['i'+s.code],ratio=sv/iv;
+   xRow(stat,stat.row,1,[a,null,pname(s.name),A.n]);xRow(stat,stat.row,5,[sv,iv,sv-iv,ratio],'0.00');
+   xPut(stat,stat.row,9,ratio<0.9?'น้อยไป':ratio>1.1?'มากไป':'ใกล้ Ideal');xCell(stat,stat.row,3).s.wrap=1;xCell(stat,stat.row,9).s.wrap=1;xMerge(stat,stat.row,1,stat.row,2);stat.row++})});
+  xFrame(stat,first,stat.row-1,9,1,2);xNote(stat,'หมายเหตุ: สเกลยาว 10 ซม. อัตราส่วน = Sample / Ideal ช่วง 0.90–1.10 ถือว่าใกล้ค่าอุดมคติ (สูตรรอยืนยันกับผู้ว่าจ้าง)');
+ } else {
+  var t=TRI_BY[x.id]||TRI_BY['PRJ-2569-015'],sig=t.correct>=t.crit['0.001']?'0.001':t.correct>=t.crit['0.01']?'0.01':t.correct>=t.crit['0.05']?'0.05':null;
+  var lines=[['จำนวนผู้ทดสอบที่ส่งคำตอบ (N)',t.n],['ตอบถูก',t.correct],['ร้อยละตอบถูก',100*t.correct/t.n,'0.00']].concat(['0.05','0.01','0.001'].map(function(a){return ['จำนวนตอบถูกขั้นต่ำ (α = '+a+')',t.crit[a]]}),[['สรุป',sig?'แตกต่างอย่างมีนัยสำคัญที่ α = '+sig:'ไม่แตกต่างอย่างมีนัยสำคัญ']]);
+  var f0=stat.row;[['รายการ','ผล']].concat(lines).forEach(function(l){xPut(stat,stat.row,1,l[0]);xPut(stat,stat.row,3,l[1],l[2]);xMerge(stat,stat.row,1,stat.row,2);xMerge(stat,stat.row,3,stat.row,5);stat.row++});
+  xFrame(stat,f0,stat.row-1,5,1,2);
+ }
+ xWidths(stat,11,[11,9]);if(x.type==='irp')stat.widths[3]=24;
+
+ /* 4-5. คำตอบรายคน: แยกตารางตามตัวอย่าง และตามคุณลักษณะ */
+ function scores(sh,heading,headNames,parts,value){
+  xSub(sh,heading);var top=sh.row,h=parts.length>1?2:1,n=1+headNames.length*parts.length;
+  xPut(sh,top,1,'ผู้ทดสอบ');
+  headNames.forEach(function(name,k){var col=2+k*parts.length;xPut(sh,top,col,name);if(h===2){xMerge(sh,top,col,top,col+parts.length-1);xRow(sh,top+1,col,parts)}});
+  if(h===2)xMerge(sh,top,1,top+1,1);sh.row+=h;
+  A.panel.forEach(function(who,i){xPut(sh,sh.row,1,who.pid);headNames.forEach(function(name,k){parts.forEach(function(q,j){xPut(sh,sh.row,2+k*parts.length+j,value(i,k,j))})});sh.row++});
+  xFrame(sh,top,sh.row-1,n,h);for(var r=top;r<sh.row;r++)xCell(sh,r,1).s.h='center';sh.row++;
+ }
+ xTitle(bys,title);xTitle(bya,title);
+ if(x.type==='triangle'){
+  var p0=bys.row;xRow(bys,p0,1,['ผลิตภัณฑ์','รหัสอ้างอิง']);bys.row++;x.samples.forEach(function(s){xRow(bys,bys.row++,1,[pname(s.name),s.code])});xFrame(bys,p0,bys.row-1,2);
+  xNote(bya,'Triangle Test ไม่มีการให้คะแนนรายคุณลักษณะ');
+ } else {
+  var note=A.irp?'ค่าที่ผู้ทดสอบแต่ละคนขีด หน่วยซม. (เฉพาะที่ส่งคำตอบแล้ว)':'คะแนนของผู้ทดสอบแต่ละคน (เฉพาะที่ส่งคำตอบแล้ว)',parts=A.irp?['Sample','Ideal']:[''];
+  xNote(bys,note);xNote(bya,note);bys.row++;bya.row++;
+  x.samples.forEach(function(s){scores(bys,pname(s.name)+' (รหัส '+s.code+')',x.attrs,parts,function(i,k,j){return val(s.code,k,i,j)})});
+  x.attrs.forEach(function(a,ai){scores(bya,a,x.samples.map(label),parts,function(i,k,j){return val(x.samples[k].code,ai,i,j)})});
+ }
+ xWidths(bys,15,[x.type==='triangle'?30:14]);xWidths(bya,18,[14]);
+
+ /* 6. รายบุคคล: หัวตารางสองชั้น ตัวอย่างอยู่แถบบน คุณลักษณะอยู่ใต้ */
+ var groups=[];
+ if(x.type==='triangle')groups.push({name:method,heads:['ลำดับที่ได้รับ','เลือกว่าต่าง','ผล'],value:function(i,k){var w=A.panel[i];return k===0?w.order.join(' → '):k===1?A.picks[i]:A.picks[i]===odd.code?'ถูก':'ผิด'}});
+ else x.samples.forEach(function(s){var heads2=[],keys=[];x.attrs.forEach(function(a,ai){if(A.irp){heads2.push(a+' (Sample)',a+' (Ideal)');keys.push([ai,0],[ai,1])}else{heads2.push(a);keys.push([ai,0])}});groups.push({name:label(s),heads:heads2,value:function(i,k){return val(s.code,keys[k][0],i,keys[k][1])}})});
+ xPut(ind,1,1,'ผู้ทดสอบ');xPut(ind,1,2,'สถานะ');xMerge(ind,1,1,2,1);xMerge(ind,1,2,2,2);
+ var col=3;groups.forEach(function(g){xPut(ind,1,col,g.name);xMerge(ind,1,col,1,col+g.heads.length-1);g.heads.forEach(function(h,k){xPut(ind,2,col+k,h)});g.col=col;col+=g.heads.length});
+ A.panel.forEach(function(w,i){xPut(ind,3+i,1,w.pid);xPut(ind,3+i,2,'ส่งแล้ว');groups.forEach(function(g){g.heads.forEach(function(h,k){xPut(ind,3+i,g.col+k,g.value(i,k))})})});
+ xFrame(ind,1,Math.max(2,2+A.n),col-1,2,0);for(var hc=3;hc<col;hc++)xCell(ind,1,hc).s.h='center';
+ xFit(ind);ind.heights[1]=19;ind.heights[2]=19;ind.freeze=[2,1];ind.landscape=true;
+
+ /* 7. ข้อมูลดิบ: หนึ่งแถวต่อหนึ่งคำตอบ */
+ xRow(raw,1,1,['ผู้ทดสอบ','ลำดับที่เสิร์ฟ','รหัสตัวอย่าง','ตัวอย่าง','คำถาม','ค่า']);
+ var rr=2;
+ A.panel.forEach(function(w,i){
+  if(x.type==='triangle'){xRow(raw,rr++,1,[w.pid,1,w.order.join('/'),w.order.map(nm).join('/'),'ตัวอย่างที่ต่าง (ตำแหน่ง)',w.order.indexOf(A.picks[i])+1]);return}
+  w.order.forEach(function(c,oi){x.attrs.forEach(function(a,ai){(A.irp?['Sample','Ideal']:['']).forEach(function(part,j){var v=val(c,ai,i,j);if(v===null)return;xRow(raw,rr++,1,[w.pid,oi+1,c,nm(c),a+(part?' ('+part+')':''),v])})})})});
+ xFrame(raw,1,Math.max(1,rr-1),6,1,0);xFit(raw);raw.freeze=[1,1];raw.landscape=true;
+
+ /* 8. ประวัติแก้ไข */
+ xRow(hist,1,1,['เวลา','ผู้แก้ไข','ผู้ทดสอบ','คำถาม','ค่าเดิม','ค่าใหม่','เหตุผล']);
+ var hr=2;
+ S.revisions.forEach(function(v){var code=String(v.f).split(' · ').filter(function(y){return codes.indexOf(y)>=0})[0];if(p.id!=='PRJ-2569-014'||!code)return;xRow(hist,hr++,1,[v.when,v.who,v.p,v.f,isNaN(+v.o)?v.o:+v.o,isNaN(+v.n)?v.n:+v.n,v.why])});
+ xFrame(hist,1,Math.max(1,hr-1),7,1,0);xFit(hist);hist.freeze=[1,1];hist.landscape=true;
+
+ var sheets=[sum,chart,stat,bys,bya,ind,raw,hist];sheets.forEach(xBalance);
+ return sheets;
+}
+function reportXlsx(p,ti){
+ var x=TV(p,ti);
+ if(!x.samples.length||!(+x.done>0)){toast('แบบทดสอบนี้ยังไม่มีคำตอบสำหรับออกรายงาน');return}
+ var blob=xBook(xReport(p,ti));
+ var fn=('รายงานผล_'+(x.start||'')+'_'+TYPE_NAME[x.type]+(x.name?'_'+x.name:'')).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,'_').slice(0,80)+'.xlsx';
+ var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);
+ toast('ดาวน์โหลด '+fn+' แล้ว (Demo: ข้อมูลจำลอง)');
 }
 function orderTable(x,rows,title,prev){
  var tri=x.type==='triangle',odd=tri?(x.samples.filter(function(s){return s.role==='B'})[0]||x.samples[2]||{}).code:null;
@@ -1929,7 +2212,8 @@ document.addEventListener('click',function(e){
  if(a==='toast'){toast(el.dataset.msg+' (Demo: ไม่มีการบันทึกจริง)');return}
  if(a==='save'){demoSave('บันทึกแล้ว');return}
  if(a==='ord-xlsx'){var ox=ORDX[+el.dataset.x];if(ox)orderXlsx(ox.x,ox.prev);return}
- if(a==='excel'){toast('ระบบจริงจะสร้างไฟล์ .xlsx พร้อมข้อมูลดิบ ผลสรุป และกราฟ (Demo)');return}
+ if(a==='excel'){if(route()==='admin-audit'){toast('ระบบจริงจะสร้างไฟล์ .xlsx ของ Audit Log (Demo)');return}
+  reportXlsx(curProj(),S.rep.ti);return}
  if(a==='open-proj'){S.ptCodes=-1;S.opProj=el.dataset.id;S.opMode=el.dataset.mode||'view';S.opStep=0;S.opTab=el.dataset.tab||'detail';S.rep.ti=0;S.rep.open=false;S.unlock=null;S.opTest=0;if(S.pe)delete S.pe[el.dataset.id];return}
  if(a==='projf'){S.projF=el.dataset.f;render();return}
  if(a==='proj-st'){var sp=PROJECTS.filter(function(x){return x.id===el.dataset.id})[0];if(!sp)return;var cl=sp.status==='open';modal('<h3>'+(cl?'ปิดโครงการ?':sp.status==='draft'?'เปิดรับคำตอบ?':'เปิดโครงการอีกครั้ง?')+'</h3><p><b>'+esc(sp.name)+'</b></p><p class="muted">'+(cl?'หลังปิดโครงการ ผู้ทดสอบจะไม่สามารถเริ่มหรือส่งคำตอบของทุกแบบทดสอบในโครงการนี้ได้ ยังดูผลและรายงานได้ตามปกติ':'ผู้ทดสอบจะใช้รหัสเริ่มทดสอบของแต่ละแบบทดสอบเข้าทำได้อีกครั้ง')+'</p><div class="btns" style="justify-content:flex-end"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn '+(cl?'danger':'pri')+'" data-act="proj-st-ok" data-id="'+sp.id+'">'+(cl?'ปิดโครงการ':'เปิดโครงการ')+'</button></div>');return}
