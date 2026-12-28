@@ -1411,13 +1411,14 @@ function xReport(p,ti){
  }
  xWidths(stat,11,[11,9]);if(x.type==='irp')stat.widths[3]=24;
 
+ var cm=A.irp?'0.00':null; /* ค่าที่ขีดบนเส้น (ซม.) แสดงทศนิยม 2 ตำแหน่งเท่ากันทุกช่อง */
  /* 4-5. คำตอบรายคน: แยกตารางตามตัวอย่าง และตามคุณลักษณะ */
  function scores(sh,heading,headNames,parts,value){
   xSub(sh,heading);var top=sh.row,h=parts.length>1?2:1,n=1+headNames.length*parts.length;
   xPut(sh,top,1,'ผู้ทดสอบ');
   headNames.forEach(function(name,k){var col=2+k*parts.length;xPut(sh,top,col,name);if(h===2){xMerge(sh,top,col,top,col+parts.length-1);xRow(sh,top+1,col,parts)}});
   if(h===2)xMerge(sh,top,1,top+1,1);sh.row+=h;
-  A.panel.forEach(function(who,i){xPut(sh,sh.row,1,who.pid);headNames.forEach(function(name,k){parts.forEach(function(q,j){xPut(sh,sh.row,2+k*parts.length+j,value(i,k,j))})});sh.row++});
+  A.panel.forEach(function(who,i){xPut(sh,sh.row,1,who.pid);headNames.forEach(function(name,k){parts.forEach(function(q,j){xPut(sh,sh.row,2+k*parts.length+j,value(i,k,j),cm)})});sh.row++});
   xFrame(sh,top,sh.row-1,n,h);for(var r=top;r<sh.row;r++)xCell(sh,r,1).s.h='center';sh.row++;
  }
  xTitle(bys,title);xTitle(bya,title);
@@ -1438,7 +1439,7 @@ function xReport(p,ti){
  else x.samples.forEach(function(s){var heads2=[],keys=[];x.attrs.forEach(function(a,ai){if(A.irp){heads2.push(a+' (Sample)',a+' (Ideal)');keys.push([ai,0],[ai,1])}else{heads2.push(a);keys.push([ai,0])}});groups.push({name:label(s),heads:heads2,value:function(i,k){return val(s.code,keys[k][0],i,keys[k][1])}})});
  xPut(ind,1,1,'ผู้ทดสอบ');xPut(ind,1,2,'สถานะ');xMerge(ind,1,1,2,1);xMerge(ind,1,2,2,2);
  var col=3;groups.forEach(function(g){xPut(ind,1,col,g.name);xMerge(ind,1,col,1,col+g.heads.length-1);g.heads.forEach(function(h,k){xPut(ind,2,col+k,h)});g.col=col;col+=g.heads.length});
- A.panel.forEach(function(w,i){xPut(ind,3+i,1,w.pid);xPut(ind,3+i,2,'ส่งแล้ว');groups.forEach(function(g){g.heads.forEach(function(h,k){xPut(ind,3+i,g.col+k,g.value(i,k))})})});
+ A.panel.forEach(function(w,i){xPut(ind,3+i,1,w.pid);xPut(ind,3+i,2,'ส่งแล้ว');groups.forEach(function(g){g.heads.forEach(function(h,k){xPut(ind,3+i,g.col+k,g.value(i,k),cm)})})});
  xFrame(ind,1,Math.max(2,2+A.n),col-1,2,0);for(var hc=3;hc<col;hc++)xCell(ind,1,hc).s.h='center';
  xFit(ind);ind.heights[1]=19;ind.heights[2]=19;ind.freeze=[2,1];ind.landscape=true;
 
@@ -1447,13 +1448,13 @@ function xReport(p,ti){
  var rr=2;
  A.panel.forEach(function(w,i){
   if(x.type==='triangle'){xRow(raw,rr++,1,[w.pid,1,w.order.join('/'),w.order.map(nm).join('/'),'ตัวอย่างที่ต่าง (ตำแหน่ง)',w.order.indexOf(A.picks[i])+1]);return}
-  w.order.forEach(function(c,oi){x.attrs.forEach(function(a,ai){(A.irp?['Sample','Ideal']:['']).forEach(function(part,j){var v=val(c,ai,i,j);if(v===null)return;xRow(raw,rr++,1,[w.pid,oi+1,c,nm(c),a+(part?' ('+part+')':''),v])})})})});
+  w.order.forEach(function(c,oi){x.attrs.forEach(function(a,ai){(A.irp?['Sample','Ideal']:['']).forEach(function(part,j){var v=val(c,ai,i,j);if(v===null)return;xRow(raw,rr,1,[w.pid,oi+1,c,nm(c),a+(part?' ('+part+')':''),v]);if(cm)xCell(raw,rr,6).s.fmt=cm;rr++})})})});
  xFrame(raw,1,Math.max(1,rr-1),6,1,0);xFit(raw);raw.freeze=[1,1];raw.landscape=true;
 
  /* 8. ประวัติแก้ไข */
  xRow(hist,1,1,['เวลา','ผู้แก้ไข','ผู้ทดสอบ','คำถาม','ค่าเดิม','ค่าใหม่','เหตุผล']);
  var hr=2;
- S.revisions.forEach(function(v){var code=String(v.f).split(' · ').filter(function(y){return codes.indexOf(y)>=0})[0];if(p.id!=='PRJ-2569-014'||!code)return;xRow(hist,hr++,1,[v.when,v.who,v.p,v.f,isNaN(+v.o)?v.o:+v.o,isNaN(+v.n)?v.n:+v.n,v.why])});
+ S.revisions.forEach(function(v){var code=String(v.f).split(' · ').filter(function(y){return codes.indexOf(y)>=0})[0];if(p.id!=='PRJ-2569-014'||!code)return;xRow(hist,hr++,1,[v.when,v.who,v.p,v.f,isNaN(+v.o)?v.o:+v.o,isNaN(+v.n)?v.n:+v.n,v.why]);if(cm)[5,6].forEach(function(c){if(typeof xCell(hist,hr-1,c).v==='number')xCell(hist,hr-1,c).s.fmt=cm})});
  xFrame(hist,1,Math.max(1,hr-1),7,1,0);xFit(hist);hist.freeze=[1,1];hist.landscape=true;
 
  var sheets=[sum,chart,stat,bys,bya,ind,raw,hist];sheets.forEach(xBalance);
