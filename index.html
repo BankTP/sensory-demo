@@ -1174,7 +1174,7 @@ var XR={accent:'1D6A53',fill:'E8EFE9',line:'C9D3CB',muted:'5B665F',
  bar:['4AA585','E2A857','6C9FDB','DE7B72','9A83CF','8FAE4C'],ln:['1D6A53','C08A2E','3B6EA8','A8483B','6B5B95','5F7D3A']};
 function xEsc(v){return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function xCol(n){var t='';while(n){var m=(n-1)%26;t=String.fromCharCode(65+m)+t;n=(n-m-1)/26}return t} /* 1 = A */
-function xSheet(name){return {name:name,cells:{},merges:[],widths:{},heights:{},freeze:null,landscape:false,row:1,charts:[]}}
+function xSheet(name){return {name:name,cells:{},merges:[],widths:{},heights:{},freeze:null,landscape:false,row:1,charts:[],breaks:[]}}
 function xCell(sh,r,c){var row=sh.cells[r]||(sh.cells[r]={});return row[c]||(row[c]={v:null,s:{}})}
 function xPut(sh,r,c,v,fmt){var x=xCell(sh,r,c);x.v=v===undefined?null:v;if(fmt&&typeof v==='number')x.s.fmt=fmt;return x}
 function xRow(sh,r,c,values,fmt){values.forEach(function(v,i){xPut(sh,r,c+i,v,fmt)})}
@@ -1255,9 +1255,10 @@ function xSheetXml(sh,styles){
     return typeof x.v==='number'?'<c'+ref+s+'><v>'+(Math.round(x.v*1e4)/1e4)+'</v></c>':'<c'+ref+s+' t="inlineStr"><is><t xml:space="preserve">'+xEsc(x.v)+'</t></is></c>'}).join('')+'</row>'}).join('')+'</sheetData>'+
   (sh.merges.length?'<mergeCells count="'+sh.merges.length+'">'+sh.merges.map(function(m){return '<mergeCell ref="'+xCol(m[1])+m[0]+':'+xCol(m[3])+m[2]+'"/>'}).join('')+'</mergeCells>':'')+
   '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="'+(sh.landscape?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="0"/>'+
+  (sh.breaks.length?'<rowBreaks count="'+sh.breaks.length+'" manualBreakCount="'+sh.breaks.length+'">'+sh.breaks.map(function(r){return '<brk id="'+r+'" max="16383" man="1"/>'}).join('')+'</rowBreaks>':'')+
   (sh.charts.length?'<drawing r:id="rId1"/>':'')+'</worksheet>';
 }
-var X_CHART_ROWS=17;
+var X_CHART_ROWS=17,X_RADAR_ROWS=24; /* กราฟใยแมงมุมสูงกว่า เส้นใยและตัวเลขจึงอ่านได้ */
 function xChartXml(sheetName,ch){
  var first=ch.firstRow,last=first+ch.categories.length-1;
  function points(values){return '<c:ptCount val="'+values.length+'"/>'+values.map(function(v,i){return v===null?'':'<c:pt idx="'+i+'"><c:v>'+v+'</c:v></c:pt>'}).join('')}
@@ -1275,9 +1276,13 @@ function xChartXml(sheetName,ch){
   :'<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>'+series+'<c:gapWidth val="80"/><c:overlap val="-15"/><c:axId val="1"/><c:axId val="2"/></c:barChart>';
  var reach=0;ch.series.forEach(function(s){if(s.spread)s.values.forEach(function(v,i){reach=Math.max(reach,(v||0)+(s.spread[i]||0))})});
  var max=ch.max?'<c:max val="'+Math.max(ch.max,Math.ceil(reach))+'"/>':'';
- return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="th-TH" sz="1200" b="1"/><a:t>'+xEsc(ch.title)+'</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>'+plot+
-  '<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/>'+(ch.radar?'<c:majorGridlines/>':'')+'<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="2"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>'+
-  '<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/>'+max+'<c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="1"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
+ /* ใยแมงมุม: เส้นใยสีเทาอ่อนทุก 2 ซม. และพื้นที่กราฟกว้างเกือบเต็มกรอบ */
+ var web='<c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>';
+ var spoke=ch.radar?'<c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:ln></c:spPr>':'';
+ var layout=ch.radar?'<c:layout><c:manualLayout><c:layoutTarget val="inner"/><c:xMode val="edge"/><c:yMode val="edge"/><c:x val="0.17"/><c:y val="0.18"/><c:w val="0.66"/><c:h val="0.69"/></c:manualLayout></c:layout>':'<c:layout/>';
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="th-TH" sz="1200" b="1"/><a:t>'+xEsc(ch.title)+'</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea>'+layout+plot+
+  '<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/>'+(ch.radar?web:'')+'<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>'+spoke+'<c:crossAx val="2"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>'+
+  '<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/>'+max+'<c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="l"/>'+(ch.radar?web:'<c:majorGridlines/>')+'<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="'+(ch.radar?'none':'out')+'"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>'+spoke+'<c:crossAx val="1"/><c:crosses val="autoZero"/><c:crossBetween val="between"/>'+(ch.radar?'<c:majorUnit val="2"/>':'')+'</c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>';
 }
 function xBook(sheets){
  var styles=xStyles(),ns='http://schemas.openxmlformats.org/',rel=ns+'officeDocument/2006/relationships/',pre='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ct='application/vnd.openxmlformats-officedocument.';
@@ -1288,10 +1293,10 @@ function xBook(sheets){
   files.push(['xl/worksheets/sheet'+(i+1)+'.xml',xSheetXml(sh,styles)]);
   if(!sh.charts.length)return;
   var d=++drawings,anchors='',targets=[];
-  sh.charts.forEach(function(ch,k){var n=++charts,row=ch.firstRow+ch.categories.length,cols=Math.max(ch.columns,5); /* หมุดนับแถวจาก 0: เว้นหนึ่งแถวใต้ตาราง */
+  sh.charts.forEach(function(ch,k){var n=++charts,row=ch.firstRow+ch.categories.length,cols=Math.max(ch.columns,ch.radar?6:5),tall=ch.radar?X_RADAR_ROWS:X_CHART_ROWS; /* หมุดนับแถวจาก 0: เว้นหนึ่งแถวใต้ตาราง */
    over.push('<Override PartName="/xl/charts/chart'+n+'.xml" ContentType="'+ct+'drawingml.chart+xml"/>');
    files.push(['xl/charts/chart'+n+'.xml',xChartXml(sh.name,ch)]);targets.push(['chart','../charts/chart'+n+'.xml']);
-   anchors+='<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+row+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>'+cols+'</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+(row+X_CHART_ROWS)+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="'+(k+2)+'" name="Chart '+(k+1)+'"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="'+ns+'drawingml/2006/chart"><c:chart xmlns:c="'+ns+'drawingml/2006/chart" r:id="rId'+(k+1)+'"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>'});
+   anchors+='<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+row+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>'+cols+'</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>'+(row+tall)+'</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="'+(k+2)+'" name="Chart '+(k+1)+'"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="'+ns+'drawingml/2006/chart"><c:chart xmlns:c="'+ns+'drawingml/2006/chart" r:id="rId'+(k+1)+'"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>'});
   over.push('<Override PartName="/xl/drawings/drawing'+d+'.xml" ContentType="'+ct+'drawing+xml"/>');
   files.push(['xl/drawings/drawing'+d+'.xml',pre+'<xdr:wsDr xmlns:xdr="'+ns+'drawingml/2006/spreadsheetDrawing" xmlns:a="'+ns+'drawingml/2006/main" xmlns:r="'+ns+'officeDocument/2006/relationships">'+anchors+'</xdr:wsDr>'],
    ['xl/drawings/_rels/drawing'+d+'.xml.rels',rels(targets)],['xl/worksheets/_rels/sheet'+(i+1)+'.xml.rels',rels([['drawing','../drawings/drawing'+d+'.xml']])]);
@@ -1351,13 +1356,14 @@ function xReport(p,ti){
  function table(heading,catName,cats,series,max,radar,decimals){
   var spread=series.some(function(s){return s.spread}),step=spread?2:1,head=chart.row;
   var ch={title:heading,radar:radar,categories:cats,series:series,max:max,headerRow:head,firstRow:head+step,columns:1+series.length*step,column:function(i){return 2+i*step}};
+  if(radar&&chart.charts.length)chart.breaks.push(head-1); /* พิมพ์ออกมาไม่ให้กราฟถูกตัดครึ่ง */
   xPut(chart,head,1,catName);cats.forEach(function(c,i){xPut(chart,ch.firstRow+i,1,c)});
   series.forEach(function(s,k){var col=ch.column(k);xPut(chart,head,col,s.name);
    if(spread){xMerge(chart,head,col,head,col+1);xPut(chart,head+1,col,'ค่าเฉลี่ย');xPut(chart,head+1,col+1,'SD')}
    s.values.forEach(function(v,i){xPut(chart,ch.firstRow+i,col,v,decimals?'0.00':null);if(s.spread)xPut(chart,ch.firstRow+i,col+1,s.spread[i],'0.00')})});
   if(spread)xMerge(chart,head,1,head+1,1);
   var last=ch.firstRow+cats.length-1;xFrame(chart,head,last,ch.columns,step);
-  chart.charts.push(ch);chart.row=last+2+X_CHART_ROWS+2;
+  chart.charts.push(ch);chart.row=last+2+(radar?X_RADAR_ROWS:X_CHART_ROWS)+2;
  }
  if(x.type==='hedonic'){
   table('ค่าเฉลี่ยความชอบรายคุณลักษณะ (± SD): '+title,'คุณลักษณะ',x.attrs,x.samples.map(function(s){return {name:label(s),values:x.attrs.map(function(a,ai){return meanOf(A.val[s.code]&&A.val[s.code][ai])}),spread:x.attrs.map(function(a,ai){return sdOf(A.val[s.code]&&A.val[s.code][ai])})}}),hedPoints(x),false,true);
@@ -1368,7 +1374,7 @@ function xReport(p,ti){
   table('จำนวนผู้ตอบถูกและผิด: '+title,'ผล',['ตอบถูก','ตอบผิด'],[{name:'จำนวนคน',values:[right,A.n-right]}],null,false,false);
   table('ตัวอย่างที่ผู้ทดสอบเลือกว่าต่าง: '+title,'ตัวอย่าง',x.samples.map(label),[{name:'จำนวนคน',values:codes.map(function(c){return A.picks.filter(function(y){return y===c}).length})}],null,false,false);
  }
- xWidths(chart,12,[24]);for(var cc=2;cc<=5;cc++)chart.widths[cc]=12;
+ xWidths(chart,12,[24]);for(var cc=2;cc<=(x.type==='irp'?6:5);cc++)chart.widths[cc]=12;
 
  /* 3. สถิติ */
  xTitle(stat,title);
