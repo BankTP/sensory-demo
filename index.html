@@ -1779,14 +1779,14 @@ function hedStat(p,mode){
  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" width="100%" style="min-width:520px" role="img" aria-label="กราฟค่าเฉลี่ยความชอบ">';
  [0,3,6,9].forEach(function(v){svg+='<line class="ax" x1="'+L+'" x2="'+(W-10)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'});
  p.attrs.forEach(function(a,ai){var gx=L+gw*ai+(gw-bw*3-8)/2;
-  p.samples.forEach(function(s,si){var m=mean(HED[s.code][ai]);var x=gx+si*(bw+4);svg+='<rect x="'+x+'" y="'+y(m)+'" width="'+bw+'" height="'+(y(0)-y(m))+'" rx="3" fill="'+cols[si]+'"/><text class="val" x="'+(x+bw/2)+'" y="'+(y(m)-5)+'" text-anchor="middle">'+f1(m)+'</text>'});
+  p.samples.forEach(function(s,si){var m=mean(HED[s.code][ai]);var x=gx+si*(bw+4);svg+='<rect x="'+x+'" y="'+y(m)+'" width="'+bw+'" height="'+(y(0)-y(m))+'" rx="3" fill="'+cols[si]+'"/><text class="val" x="'+(x+bw/2)+'" y="'+(y(m)-5)+'" text-anchor="middle">'+f2(m)+'</text>'});
   svg+='<text x="'+(L+gw*ai+gw/2)+'" y="'+(H-B+20)+'" text-anchor="middle">'+a+'</text>'});
  svg+='</svg>';
  var freq='';
  if(mode==='attribute'||!mode){
   var ai=4,s=p.samples[Math.min(2,p.samples.length-1)];var cnt=[0,0,0,0,0,0,0,0,0];HED[s.code][ai].forEach(function(v){cnt[v-1]++});
   freq='<section class="card"><div class="card-h"><h3>ความถี่และร้อยละ: ความชอบโดยรวม ตัวอย่าง <span class="mono">'+s.code+'</span>'+tag('FR-27')+'</h3></div><div class="tbl-wrap"><table><thead><tr><th>คะแนน</th><th>ความหมาย</th><th class="r">ความถี่</th><th class="r">ร้อยละ</th><th style="width:40%"></th></tr></thead><tbody>'+
-  cnt.map(function(c,i){return '<tr><td class="num">'+(i+1)+'</td><td>'+HED_LABELS[i]+'</td><td class="r num">'+c+'</td><td class="r num">'+f1(c/27*100)+'</td><td><div class="prog"><i style="width:'+(c/27*100*2.5)+'%"></i></div></td></tr>'}).join('')+'</tbody></table></div></section>';
+  cnt.map(function(c,i){return '<tr><td class="num">'+(i+1)+'</td><td>'+HED_LABELS[i]+'</td><td class="r num">'+c+'</td><td class="r num">'+f2(c/27*100)+'</td><td><div class="prog"><i style="width:'+(c/27*100*2.5)+'%"></i></div></td></tr>'}).join('')+'</tbody></table></div></section>';
  }
  return '<section class="card"><div class="card-h"><h3>ค่าเฉลี่ย ± ส่วนเบี่ยงเบนมาตรฐาน (n = '+p.done+')'+tag('FR-27')+'</h3></div>'+table+'</section>'+
  '<section class="card"><div class="card-h"><h3>กราฟค่าเฉลี่ยความชอบรายคุณลักษณะ'+tag('FR-31')+'</h3><div class="legend">'+p.samples.map(function(s,i){return '<span><i style="background:'+cols[i]+'"></i><span class="mono">'+s.code+'</span> '+esc(s.name)+'</span>'}).join('')+'</div></div><div class="chart-box">'+svg+'</div></section>'+freq;
@@ -1794,7 +1794,7 @@ function hedStat(p,mode){
 function triStat(x){
  var t=TRI_BY[x.id]||TRI_BY['PRJ-2569-015'],odd=x.samples[2],pct=t.correct/t.n*100;
  var sig=t.correct>=t.crit['0.001']?'0.001':t.correct>=t.crit['0.01']?'0.01':t.correct>=t.crit['0.05']?'0.05':null;
- return '<div class="grid g4">'+kpi('ผู้ทดสอบทั้งหมด',t.n,'คน')+kpi('ตอบถูก',t.correct,f1(pct)+'%')+kpi('ตอบผิด',t.n-t.correct,f1(100-pct)+'%')+kpi('ผลการทดสอบ',sig?'แตกต่าง':'ไม่แตกต่าง',sig?'มีนัยสำคัญที่ α = '+sig:'ที่ α = 0.05')+'</div>'+
+ return '<div class="grid g4">'+kpi('ผู้ทดสอบทั้งหมด',t.n,'คน')+kpi('ตอบถูก',t.correct,f2(pct)+'%')+kpi('ตอบผิด',t.n-t.correct,f2(100-pct)+'%')+kpi('ผลการทดสอบ',sig?'แตกต่าง':'ไม่แตกต่าง',sig?'มีนัยสำคัญที่ α = '+sig:'ที่ α = 0.05')+'</div>'+
  '<section class="card"><div class="card-h"><h3>การประเมินนัยสำคัญ (Binomial, p = 1/3)'+tag('FR-28')+'</h3></div><div class="tbl-wrap"><table><thead><tr><th>ระดับนัยสำคัญ (α)</th><th class="r">จำนวนตอบถูกขั้นต่ำ (n = '+t.n+')</th><th class="r">ตอบถูกจริง</th><th>ผล</th></tr></thead><tbody>'+
  ['0.05','0.01','0.001'].map(function(a){var ok=t.correct>=t.crit[a];return '<tr><td class="num">'+a+'</td><td class="r num">'+t.crit[a]+'</td><td class="r num">'+t.correct+'</td><td><span class="pill '+(ok?'p-open':'p-draft')+'">'+(ok?'แตกต่างอย่างมีนัยสำคัญ':'ไม่มีนัยสำคัญ')+'</span></td></tr>'}).join('')+
  '</tbody></table></div><p class="small muted" style="margin-top:10px">สรุป: '+(sig?'ผู้ทดสอบแยก'+esc(odd.name)+' ('+odd.code+') ออกจากอีกสูตรได้ ที่ระดับนัยสำคัญ '+sig:'ผู้ทดสอบยังแยกสองสูตรออกจากกันไม่ได้')+'</p></section>'+
