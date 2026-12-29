@@ -438,7 +438,7 @@ svg.chart .web{fill:none;stroke:var(--line)}
     </nav>
   </div>
   <div class="demo-strip">
-    <span><strong>ตัวอย่างหน้าจอ (Demo)</strong> ใช้ข้อมูลสมมติ ไม่มีการส่งหรือบันทึกข้อมูลจริง กดปุ่มต่างๆ ได้ทุกปุ่ม</span>
+    <span><strong>ตัวอย่างหน้าจอ (Demo)</strong> คะแนนในโครงการที่ติดป้าย "ข้อมูลจริง" เป็นผลการทดสอบจริง ส่วนอื่นเป็นข้อมูลสมมติ ไม่มีการส่งหรือบันทึกข้อมูล กดปุ่มต่างๆ ได้ทุกปุ่ม</span>
     <label class="switch"><input type="checkbox" id="frToggle" checked> แสดงรหัสข้อกำหนด (FR) จากเอกสาร SRS</label>
   </div>
 </header>
@@ -494,18 +494,24 @@ var I={
 /* ---------------- mock data ---------------- */
 var HED_LABELS=['ไม่ชอบมากที่สุด','ไม่ชอบมาก','ไม่ชอบปานกลาง','ไม่ชอบเล็กน้อย','เฉยๆ','ชอบเล็กน้อย','ชอบปานกลาง','ชอบมาก','ชอบมากที่สุด'];
 var PROJECTS=[
- {id:'PRJ-2569-014',created:'24 พ.ย. 2569 10:15',updated:'1 ธ.ค. 2569 08:42',code:'482105',name:'พัฒนาน้ำสตรอว์เบอร์รี่พร้อมดื่มลดน้ำตาล',status:'open',from:'1 ธ.ค. 2569',to:'15 ธ.ค. 2569',owner:'ดร.สุนิสา ใจดี',team:['คุณปกรณ์ วงศ์ไทย','คุณมาลัย ศรีสุข'],tests:[
+ {id:'PRJ-2569-018',real:true,created:'ไม่ได้บันทึก',updated:'ไม่ได้บันทึก',code:'264091',name:'ความชอบผงผัก 5 ชนิด',desc:'ทดสอบความชอบผงผัก 5 ชนิด ด้านสี กลิ่น และความละเอียดผง ด้วยสเกลความชอบ 9 จุด',status:'closed',about:['คะแนนความชอบและแนวทางการบริโภคของผู้ทดสอบ 100 คน เป็นข้อมูลจริงจากการทดสอบ','เพศ อายุ อาชีพ และรายได้ ไม่แสดงในตัวอย่างนี้'],from:'ไม่ได้บันทึก',to:'ไม่ได้บันทึก',owner:'ดร.สุนิสา ใจดี',tests:[
+  {type:'hedonic',max:100,done:100,anon:true,real:true,fields:[{n:'เพศ',type:'ตัวเลือก',req:false},{n:'อายุ',type:'ตัวเลือก',req:false},{n:'อาชีพ',type:'ตัวเลือก',req:false},{n:'รายได้',type:'ตัวเลือก',req:false}],name:'ความชอบผงผัก 5 ชนิด',extra:[['ท่านจะนำผลิตภัณฑ์นี้ไปบริโภคอย่างไร',['ปรุงอาหาร','ชงน้ำผลไม้ ชงดื่ม','ขนม เบเกอรี่','โยเกิร์ต','ปั่นสมูทตี้','แคปซูล','ผงปรุงรส','สีผสมอาหาร','ไอศกรีม']]],samples:[{code:'153',name:'ผงมะเขือเทศ'},{code:'486',name:'ผงเสาวรส'},{code:'729',name:'ผงมันเทศญี่ปุ่นสีม่วง'},{code:'268',name:'ผงปวยเหล็ง'},{code:'594',name:'ผงแบลคเบอร์รี่'}],attrs:['สี','กลิ่น','ความละเอียดผง']}]},
+ {id:'PRJ-2569-019',real:true,created:'ไม่ได้บันทึก',updated:'ไม่ได้บันทึก',code:'381604',name:'ธัญพืชโรยข้าว (ผลิตภัณฑ์ต้นแบบ)',desc:'ทดสอบผลิตภัณฑ์ต้นแบบธัญพืชโรยข้าว ด้วยวิธี Ideal Ratio Profile และสเกลความชอบ 9 จุด',status:'closed',about:['คะแนน การยอมรับ และความตั้งใจซื้อ ของผู้ทดสอบ 20 คน เป็นข้อมูลจริงจากการทดสอบ','บางคนไม่ได้ตอบบางคุณลักษณะ จำนวนคำตอบจึงไม่เท่ากัน','ผลการคัดเลือกคุณลักษณะ ไม่แสดงในตัวอย่างนี้'],from:'ไม่ได้บันทึก',to:'ไม่ได้บันทึก',owner:'ดร.สุนิสา ใจดี',tests:[
+  {type:'irp',max:20,done:20,anon:true,real:true,fields:[],name:'Ideal Ratio Profile: ผลิตภัณฑ์ต้นแบบ',samples:[{code:'847',name:'ตัวอย่างต้นแบบ'}],attrs:['สี','การกระจาย','กลิ่นธัญพืช','เค็ม','กรอบ','โดยรวม']},
+  {type:'hedonic',max:20,done:20,anon:true,real:true,fields:[],name:'ความชอบ 9 จุด: ผลิตภัณฑ์ต้นแบบ',extra:[['ท่านยอมรับผลิตภัณฑ์นี้หรือไม่',['ยอมรับ','ไม่ยอมรับ']],['ท่านจะซื้อผลิตภัณฑ์นี้หรือไม่',['ซื้อ','ไม่ซื้อ','ไม่แน่ใจ']]],samples:[{code:'638',name:'ตัวอย่างต้นแบบ'}],attrs:['ลักษณะปรากฏ','สี','กลิ่นธัญพืช','รสเค็ม','รสชาติโดยรวม','ความกรอบ','ชอบโดยรวม']}]},
+ {id:'PRJ-2569-014',created:'24 พ.ย. 2569 10:15',updated:'1 ธ.ค. 2569 08:42',code:'482105',name:'พัฒนาน้ำสตรอว์เบอร์รี่พร้อมดื่มลดน้ำตาล',status:'open',mock:true,from:'1 ธ.ค. 2569',to:'15 ธ.ค. 2569',owner:'ดร.สุนิสา ใจดี',team:['คุณปกรณ์ วงศ์ไทย','คุณมาลัย ศรีสุข'],tests:[
   {type:'triangle',max:30,done:27,name:'ทดสอบความแตกต่าง: สูตรมาตรฐาน กับ สูตรลดน้ำตาล 30%',samples:[{code:'418',name:'สูตรมาตรฐาน (A)'},{code:'736',name:'สูตรมาตรฐาน (A)'},{code:'205',name:'สูตรลดน้ำตาล 30% (B)'}],attrs:[]},
   {type:'hedonic',max:40,done:27,name:'ความชอบ 3 สูตร',samples:[{code:'527',name:'สูตรมาตรฐาน'},{code:'914',name:'สูตรลดน้ำตาล 30%'},{code:'362',name:'สูตรลดน้ำตาล + เพิ่มเนื้อผลไม้'}],attrs:['สี','กลิ่น','รสชาติ','เนื้อสัมผัส','ความชอบโดยรวม']},
-  {type:'irp',max:30,done:20,name:'โปรไฟล์เทียบค่าอุดมคติ',samples:[{code:'381',name:'สูตรลดน้ำตาล 30%'},{code:'640',name:'สูตรลดน้ำตาล + เพิ่มเนื้อผลไม้'}],attrs:['ความหวาน','ความเปรี้ยว','ความข้นหนืด','กลิ่นสตรอว์เบอร์รี่']}]},
- {id:'PRJ-2569-015',created:'27 พ.ย. 2569 14:05',updated:'3 ธ.ค. 2569 09:10',code:'730618',name:'ความแตกต่างแยมสตรอว์เบอร์รี่ลดน้ำตาล',status:'open',from:'3 ธ.ค. 2569',to:'10 ธ.ค. 2569',owner:'ดร.สุนิสา ใจดี',tests:[
-  {type:'triangle',max:30,done:30,name:'แยมสูตรเดิม กับ แยมลดน้ำตาล',samples:[{code:'418',name:'แยมสูตรเดิม (A)'},{code:'736',name:'แยมสูตรเดิม (A)'},{code:'205',name:'แยมลดน้ำตาล (B)'}],attrs:[]}]},
- {id:'PRJ-2569-016',created:'30 พ.ย. 2569 11:20',updated:'4 ธ.ค. 2569 16:05',code:'559027',name:'โปรไฟล์โยเกิร์ตพร้อมดื่มรสเสาวรส',status:'open',from:'5 ธ.ค. 2569',to:'20 ธ.ค. 2569',owner:'คุณปกรณ์ วงศ์ไทย',team:['ดร.สุนิสา ใจดี'],tests:[
-  {type:'hedonic',max:30,done:0,name:'ความชอบโดยรวม 2 สูตร',samples:[{code:'527',name:'สูตร A'},{code:'914',name:'สูตร B'}],attrs:['รสชาติ','ความชอบโดยรวม']},
-  {type:'irp',max:20,done:12,name:'โปรไฟล์ 2 สูตร',samples:[{code:'381',name:'สูตร A'},{code:'640',name:'สูตร B'}],attrs:['ความหวาน','ความเปรี้ยว','ความข้นหนืด','กลิ่นเสาวรส']}]},
- {id:'PRJ-2569-012',created:'22 ต.ค. 2569 09:30',updated:'20 พ.ย. 2569 16:35',code:'118734',name:'ความชอบชาอู่หลงพร้อมดื่ม',status:'closed',from:'1 พ.ย. 2569',to:'20 พ.ย. 2569',owner:'คุณปกรณ์ วงศ์ไทย',tests:[{type:'hedonic',max:50,done:50,name:'',samples:[],attrs:[]}]},
- {id:'PRJ-2569-017',created:'15 ธ.ค. 2569 13:50',updated:'16 ธ.ค. 2569 10:25',code:'—',name:'ความชอบน้ำผึ้งดอกลำไย 4 แหล่ง',status:'draft',from:'6 ม.ค. 2570',to:'20 ม.ค. 2570',owner:'ดร.สุนิสา ใจดี',tests:[{type:'hedonic',max:40,done:0,name:'',samples:[],attrs:[]}]}
+  {type:'irp',max:30,done:20,name:'โปรไฟล์เทียบค่าอุดมคติ',samples:[{code:'381',name:'สูตรลดน้ำตาล 30%'},{code:'640',name:'สูตรลดน้ำตาล + เพิ่มเนื้อผลไม้'}],attrs:['ความหวาน','ความเปรี้ยว','ความข้นหนืด','กลิ่นสตรอว์เบอร์รี่']}]}
 ];
+/* ข้อมูลจริงจากการทดสอบ (Bank 2026-12-28): ระบุให้กรรมการทราบ และไม่แสดงลำดับเสิร์ฟ/ข้อมูลอื่นที่ไฟล์ต้นฉบับไม่มี */
+var REAL_HEAD='ข้อมูลจริงจากการทดสอบ',NOREC='ไม่ได้บันทึก';
+var REAL_TAIL=['ไฟล์ต้นฉบับไม่มีลำดับการเสิร์ฟ วันเวลาทดสอบ และระยะเวลาที่ใช้','ชื่อโครงการ เจ้าของโครงการ รหัสตัวอย่าง รหัสทดสอบ และถ้อยคำคำถาม กำหนดขึ้นสำหรับเดโม'];
+function realLines(p){var a=(p&&p.about)||[];return a.slice(0,1).concat(REAL_TAIL.slice(0,1),a.slice(1),REAL_TAIL.slice(1))}
+var MOCK_HEAD='ข้อมูลสมมติ',MOCK_LINE='โครงการนี้สร้างขึ้นเพื่อสาธิตหน้าจอ ชื่อ คะแนน และผลทั้งหมดไม่ใช่การทดสอบจริง';
+function mockNote(){return '<div class="note real-note">'+I.info+'<div><b>'+MOCK_HEAD+'</b><div>'+MOCK_LINE+'</div></div></div>'}
+function realNote(p){return '<div class="note warn real-note">'+I.info+'<div><b>'+REAL_HEAD+'</b>'+realLines(p).map(function(l){return '<div>'+l+'</div>'}).join('')+'</div></div>'}
+function noOrderCard(){return '<section class="card"><div class="card-h"><h3>ลำดับการเสิร์ฟ</h3></div><p class="small muted">'+NOREC+' (ไฟล์ต้นฉบับของข้อมูลจริงชุดนี้ไม่มีลำดับการเสิร์ฟ)</p></section>'}
 function pname(n){return String(n).replace(/\s*\((A|B)\)$/,'')}
 (function(){
  var notes={'สูตรมาตรฐาน':'ล็อต STD-01 · เก็บเย็น 4 °C','สูตรลดน้ำตาล 30%':'ล็อต RS30-02','สูตรลดน้ำตาล + เพิ่มเนื้อผลไม้':'ล็อต RS30F-01 · เนื้อสตรอว์เบอร์รี่ 10%','แยมสูตรเดิม':'ล็อต J-01','แยมลดน้ำตาล':'ล็อต J-02'};
@@ -513,12 +519,12 @@ function pname(n){return String(n).replace(/\s*\((A|B)\)$/,'')}
  PROJECTS.forEach(function(p){p.tests.forEach(function(t){t.samples.forEach(function(s){s.note=notes[pname(s.name)]||''})})});
  PROJECTS.forEach(function(p){var seen={};p.products=[];p.tests.forEach(function(t){t.samples.forEach(function(s){var n=pname(s.name);if(!seen[n]){seen[n]=1;p.products.push({name:n,note:notes[n]||''})}})})})})();
 /* รหัสเริ่มทดสอบ 4 หลัก: แบบทดสอบละ 1 รหัส ไม่ซ้ำกันทั้งระบบ ผู้ทดสอบกรอกรหัสนี้เพื่อเริ่มแบบทดสอบนั้น (ไม่ต้องกรอกรหัสโครงการ) */
-(function(){var START={'PRJ-2569-014':['4821','2635','9174'],'PRJ-2569-015':['7306'],'PRJ-2569-016':['5590','3348'],'PRJ-2569-012':['1187'],'PRJ-2569-017':['6042']};
+(function(){var START={'PRJ-2569-014':['4821','2635','9174'],'PRJ-2569-018':['3862'],'PRJ-2569-019':['7143','2958']};
  PROJECTS.forEach(function(p){p.tests.forEach(function(t,i){t.start=(START[p.id]||[])[i]||genStart()})})})();
 /* สถานะการทดสอบต่อแบบทดสอบ (Bank 2026-12-18): t.run = 'idle' ยังไม่เริ่ม | 'on' กำลังทดสอบ | 'closed' ปิดรับแล้ว
    เริ่มทำการทดสอบได้หลายแบบทดสอบพร้อมกันในโครงการ (Bank ยกเลิกเงื่อนไขทีละ 1 แบบทดสอบ 2026-12-18) แบบทดสอบที่เริ่มแล้วแก้ไขไม่ได้
    ผู้ทดสอบกรอกรหัสเริ่มทดสอบได้เฉพาะแบบทดสอบที่กำลังทดสอบ โครงการที่ปิดแล้วหรือฉบับร่างเริ่มไม่ได้ */
-(function(){var ON={'2635':'13:58','9174':'14:30','3348':'14:20'};PROJECTS.forEach(function(p){p.tests.forEach(function(t){if(ON[t.start]&&p.status==='open'){t.run='on';t.runAt=ON[t.start]}else t.run=(+t.done||0)>0?'closed':'idle';if(t.run==='closed'&&+t.max&&+t.done>=+t.max)t.autoClosed=true})})})();
+(function(){var ON={'4821':'13:40','2635':'13:58','9174':'14:30','3348':'14:20'};PROJECTS.forEach(function(p){p.tests.forEach(function(t){if(ON[t.start]&&p.status==='open'){t.run='on';t.runAt=ON[t.start]}else t.run=(+t.done||0)>0?'closed':'idle';if(t.run==='closed'&&+t.max&&+t.done>=+t.max)t.autoClosed=true})})})();
 function tLocked(t){return !!t&&(t.run==='on'||t.run==='closed')}
 /* ปิดรับอัตโนมัติ (Bank 2026-12-18): แบบทดสอบที่กำลังทดสอบรับผู้ตอบจนครบจำนวนที่กำหนด (t.max) แล้วปิดรับเอง
    ผู้ดำเนินการยังกดปิดรับก่อนครบได้ เมื่อปิดรับ (อัตโนมัติหรือด้วยมือ) เครื่อง Client ที่ทำแบบทดสอบนั้นกลับเป็นว่าง */
@@ -533,7 +539,7 @@ function runTests(p){return p.tests.filter(function(t){return t.run==='on'})}
 function runLine(p){var r=runTests(p);return r.length?'<div class="small run-line"><i class="run-dot" aria-hidden="true"></i>กำลังทดสอบ'+(r.length>1?' '+r.length+' แบบทดสอบ':'')+': '+r.map(function(t){return '<span class="run-it"><span class="code-chip">'+t.start+'</span> '+esc(t.name||TYPE_NAME[t.type])+'</span>'}).join('')+'</div>':''}
 function runPill(t){return t.run==='on'?'<span class="pill run-pill">กำลังทดสอบ</span>':t.run==='closed'?'<span class="pill p-closed">'+(t.autoClosed?'ปิดรับแล้ว (ครบจำนวน)':'ปิดรับแล้ว')+'</span>':'<span class="pill p-draft">ยังไม่เริ่ม</span>'}
 /* เครื่อง Client (mock): อ้างแบบทดสอบด้วยรหัสเริ่มทดสอบ แสดงว่ากำลังทำเฉพาะเมื่อแบบทดสอบนั้นกำลังทดสอบ (เมื่อปิดรับ เครื่องกลับเป็นว่าง) */
-var CLIENTS=[['Client-01',1,{start:'2635',who:'P026',at:'14:41',step:'2 / 3'}],['Client-02',1,null],['Client-03',1,{start:'3348',who:'P019',at:'14:46',step:'1 / 2'}],['Client-04',1,{start:'9174',who:'P028',at:'14:50',step:'2 / 2'}],['Client-05',0,null]];
+var CLIENTS=[['Client-01',1,{start:'2635',who:'P026',at:'14:41',step:'2 / 3'}],['Client-02',1,null],['Client-03',1,null],['Client-04',1,{start:'9174',who:'P028',at:'14:50',step:'2 / 2'}],['Client-05',0,null]];
 function clientBusy(r){if(!r[1]||!r[2]||r[2].free)return null;var h=findStart(r[2].start);return h&&h.p.tests[h.ti].run==='on'?h:null}
 function clientsOn(t){return CLIENTS.filter(function(r){var h=clientBusy(r);return h&&h.p.tests[h.ti]===t}).map(function(r){return r[0]})}
 function rand4(){var c=window.crypto,b=new Uint32Array(1),lim=4294967296-4294967296%9000;if(!c||!c.getRandomValues)return 1000+Math.floor(Math.random()*9000);do{c.getRandomValues(b)}while(b[0]>=lim);return 1000+b[0]%9000}
@@ -569,6 +575,72 @@ var PANELISTS=['P001 กมลวรรณ ส.','P002 ธีรวัฒน์ 
 /* hedonic mock scores: 27 panelists × 3 samples × 5 attributes */
 var HED=(function(){var r=rng(42);var base={'527':[7.2,6.9,7.0,6.8,7.1],'914':[7.0,6.6,6.1,6.5,6.2],'362':[7.5,7.3,7.4,7.6,7.6]};var out={};
  Object.keys(base).forEach(function(c){out[c]=base[c].map(function(m){var a=[];for(var i=0;i<27;i++){var v=Math.round(m+(r()+r()+r()-1.5)*2.2);a.push(Math.max(1,Math.min(9,v)))}return a})});return out})();
+/* คะแนนผงผัก 100 คน: หนึ่งสตริงต่อคุณลักษณะ หลักที่ i = ผู้ทดสอบคนที่ i */
+(function(){var V={'153':['6755897887778797379858788775879888888875897778876957579466775657777669575554577677567767688998846576','7956899888678998679976758486788888998735889578777966588854675677677887646892588666776656777878647645','6777999889689997889988898888898888898798999889889577588887886678777889689958488878678787778888766588'],'486':['6565788587778895378858888677779878887895975787887946788446775557674459475554567477897667788986639666','6995789588688898576967757486788768868699859689788146788846677558796768686552568659998659766684769577','8997989589689997889976798888898989998799999889889576788887986778797999689998588888788787888888789587'],'729':['7979899688788999779896798899799999989899997998885978889886887788898989687989597888998979789999879587','8966896688678985679889867779778888888654899777766554589774666547685857647558588657576756777796667467','6987999689689997889976998788898998898799999889889577689887986777887988689998588888688787788788779688'],'268':['8989999988798999889848898798899999899998999999889977788886887886898859786999687868598869878999838799','7788997988698985389973996597798889796798899999769564487266665646787878448991687788575758867989787698','7997999889699997889978898689898999798799999889889577587887986777887999679998788898888786878888788588'],'594':['7979987688788999888838798898789899987879999777888968789666786888878879786889597888898679999998869688','8978886688678995787939697698798879677697869877788557889564676548687767585555587657577655977788737456','8987989689699997889978798788898899898799999889889577689887886777897997689998688888688787988888779687']};Object.keys(V).forEach(function(c){HED[c]=V[c].map(function(s){return s.split('').map(Number)})})})();
+/* ธัญพืชโรยข้าว: ค่ารายคน (ซม.) [Sample, Ideal] ต่อคุณลักษณะ; null = ไม่ได้ตอบ */
+var IRPV={'847':[[[3.75,5.35,5.05,3.1,6.5,5.2,5.9,5.05,5.7,4.4,4.1,4.15,3.6,5.2,4.9,5.4,4.3,4.65,3.55,null],[5,4.5,5.05,3.8,6.15,6.25,5.6,5.05,4.05,4.4,5.05,4.95,3.25,4.75,4.9,6.15,4.8,4.65,4.85,null]],[[5.35,5.75,3.2,4.05,5.65,6.1,6.05,6.45,null,4.6,null,6.35,6.7,4.65,5.35,null,4.5,null,null,5],[6.5,5.75,4.2,5.25,5.65,7.25,6.2,6.45,null,4.8,null,5,6.95,4.65,6.05,null,4.85,null,null,5]],[[4.6,4.05,3.75,null,4.5,5.25,5.8,5.85,4.75,7.05,4.5,3.3,6.75,4.45,4.1,4.5,7.2,4.65,3.9,4.45],[5.1,4.05,3.2,null,4.5,4.5,5,5.85,3.95,4.1,4.35,5.05,7,5,4.1,3.8,7.2,4.65,5.15,5.15]],[[4.25,4.85,3.5,5.9,5.9,6.3,4.4,5.75,5.95,4.6,4.1,5.5,2.8,3.85,4.45,2.75,6.2,5.25,5.1,6.8],[5.45,4.85,4.35,5.9,5.55,6.15,4.8,5.75,5.5,4.6,4.65,5,2.3,3.5,4.45,3.15,5.4,4.65,5.1,5.5]],[[4.9,6.45,3.9,null,4.6,7.05,6.25,6.3,5.8,4,null,6.85,6.35,4.15,4.05,6.45,6,8.1,null,4.8],[5.15,6.45,5.15,null,5.9,7.3,5.05,6.45,5.5,4.3,null,5.1,6.55,4.9,4.55,7.15,6.45,5.5,null,5.05]],[[4.4,5.85,4.65,8.55,3.95,6.6,5.15,7.6,6,4.4,5.25,4.4,7.05,4.7,6.55,5.9,6.8,3.9,4.45,2.65],[4.4,6.45,5.45,10,4.5,7.9,5.75,7.6,6.2,4.55,5.25,5.2,7.4,6.25,7.7,6.7,7.1,7,5,5.4]]]};
+HED['638']=['77776988898878885576','67665988888778876576','77776978787777446678','86663977887888776684','87863978887688646587','77864988887787766687','77874978887788456587'].map(function(s){return s.split('').map(Number)});
+/* ค่าเฉลี่ย IRP ของแบบทดสอบ: ข้อมูลจริงคำนวณจากค่ารายคนที่ตอบ (สูตรอัตราส่วนเดิมของเดโม) */
+function irpData(p){if(!p.real)return IRP_DATA;return p.attrs.map(function(a,ai){var o={a:a};p.samples.forEach(function(s){var v=IRPV[s.code][ai],has=function(n){return n!==null};o['s'+s.code]=mean(v[0].filter(has));o['i'+s.code]=mean(v[1].filter(has));o['n'+s.code]=v[0].filter(has).length});return o})}
+/* จำนวนตอบถูกขั้นต่ำคำนวณจาก binomial (one-tailed, p = 1/3) ทุกจำนวนผู้ทดสอบ (Bank 2026-12-29) */
+var TRI_CALC='จำนวนตอบถูกขั้นต่ำคำนวณจาก binomial (one-tailed, p = 1/3)';
+var TRI_REF='คำนวณด้วย Binomial (p = 1/3) ตรงกับตาราง FAO ทุกแถว (ที่ 5%, 1% และ 0.1%)',TRI_REF_URL='https://www.fao.org/4/V7180E/V7180E12.HTM';
+var TRI_STAR={'0.05':'*','0.01':'**','0.001':'***'};
+var TRI_CONF={'0.05':'95%','0.01':'99%','0.001':'99.9%'};
+/* ผลที่ระดับความเชื่อมั่นที่กดเลือก */
+function triPick(t,x){var J=triJudge(t.n,t.correct),d=triLv(x),lv=S.triLevel&&S.triLevel.k===x.start?S.triLevel.v:d,c=J.crit[lv];return {design:d,k:x.start,J:J,lv:lv,conf:TRI_CONF[lv],crit:c,pass:c!==null&&t.correct>=c}}
+function triSeg(P){var cur=P.lv;return '<section class="card"><div class="card-h" style="margin-bottom:0"><div><h3>ระดับความเชื่อมั่น</h3><div class="small muted">ตั้งไว้ตอนออกแบบ '+TRI_CONF[P.design]+(cur===P.design?'':' · <b>กำลังดูที่ '+TRI_CONF[cur]+'</b>')+'</div></div><div class="seg" role="group" aria-label="ระดับความเชื่อมั่น">'+['0.05','0.01','0.001'].map(function(a){return '<button data-act="trilv" data-k="'+P.k+'" data-v="'+a+'" aria-pressed="'+(a===cur)+'">'+TRI_CONF[a]+'</button>'}).join('')+'</div></div></section>'}
+/* กราฟ: จำนวนตอบถูกเทียบเส้นขั้นต่ำของระดับที่เลือก */
+function triChart(t,P){var W=640,H=126,L=14,R=14,x=function(v){return L+(W-L-R)*v/t.n},col=P.pass?'var(--accent)':'var(--muted)';
+ var g='<svg class="chart" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="ตอบถูก '+t.correct+' จาก '+t.n+' คน'+(P.crit===null?'':' ขั้นต่ำ '+P.crit+' คน ที่ความเชื่อมั่น '+P.conf)+'">';
+ g+='<rect x="'+L+'" y="40" width="'+(W-L-R)+'" height="34" rx="4" fill="var(--line)" opacity=".45"/><rect x="'+L+'" y="40" width="'+(x(t.correct)-L)+'" height="34" rx="4" fill="'+col+'"/>';
+ if(P.crit!==null){var cx=x(P.crit),an=cx>W*0.75?'end':cx<W*0.25?'start':'middle';g+='<line x1="'+cx+'" x2="'+cx+'" y1="28" y2="86" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 4"/><text class="val" x="'+cx+'" y="20" text-anchor="'+an+'">ขั้นต่ำ '+P.crit+' คน ('+P.conf+')</text>'}
+ g+='<text x="'+L+'" y="106">0</text><text x="'+(W-R)+'" y="106" text-anchor="end">'+t.n+' คน</text><text class="val" x="'+x(t.correct)+'" y="106" text-anchor="'+(t.correct>t.n*0.75?'end':t.correct<t.n*0.25?'start':'middle')+'">ตอบถูก '+t.correct+' คน</text></svg>';
+ return '<section class="card"><div class="card-h"><h3>จำนวนตอบถูกเทียบค่าขั้นต่ำ'+tag('FR-31')+'</h3></div><div class="chart-box">'+g+'</div></section>';
+}
+function triExact(n,alpha){var l=[n*Math.log(2/3)],k,tail=0,best=null;for(k=1;k<=n;k++)l.push(l[k-1]+Math.log((n-k+1)/k*0.5));for(k=n;k>=0;k--){tail+=Math.exp(l[k]);if(tail>alpha)break;best=k}return best}
+/* ระดับความเชื่อมั่นที่กำหนดตอนออกแบบแบบทดสอบ (ค่าเริ่มต้น 95%) */
+var TRI_LEVELS=['0.05','0.01','0.001'];
+function triLv(t){return t&&TRI_CONF[t.level]?t.level:'0.05'}
+function triPlan(t){var n=+t.max;if(!(n>=1)||n!==Math.floor(n)||n>10000)return null;var lv=triLv(t);return {n:n,lv:lv,c:triExact(n,+lv),low:n<7}}
+function triPlanText(t){var P=triPlan(t);
+ if(!P)return '<div class="small muted">กรอกจำนวนผู้ทดสอบในข้อ 2 เป็นจำนวนเต็ม (ไม่เกิน 10,000) เพื่อดูจำนวนคำตอบถูกขั้นต่ำ</div>';
+ var h=P.c===null?'<div>ผู้ทดสอบ '+P.n+' คน ไม่สามารถให้ผลแตกต่างที่ความเชื่อมั่น '+TRI_CONF[P.lv]+' ได้ แม้ตอบถูกทุกคน</div>':'<div>ต้องตอบถูกอย่างน้อย <b class="num">'+P.c+'</b> จาก <b class="num">'+P.n+'</b> คน จึงสรุปว่าแตกต่างที่ความเชื่อมั่น '+TRI_CONF[P.lv]+'</div>';
+ if(P.low)h='<div class="note">'+I.info+'<div><b>ผู้ทดสอบน้อยกว่า 7 คน</b> จำนวนน้อยมาก โอกาสตรวจพบความแตกต่างต่ำ (ยังบันทึกได้)</div></div>'+h;
+ h+='<div class="small muted">'+TRI_CALC+' · ผลจริงคิดจากจำนวนผู้ที่ส่งคำตอบ</div>';
+ return h}
+/* ตัวเลือกในหน้าสร้าง/แก้แบบทดสอบและ template */
+function triDesign(t,tpl){var lv=triLv(t);
+ return '<div class="field full"><label class="ed-h">ระดับความเชื่อมั่นที่ใช้ตัดสินผล</label><div><div class="seg" role="group" aria-label="ระดับความเชื่อมั่นที่ใช้ตัดสินผล">'+TRI_LEVELS.map(function(a){return '<button type="button" data-act="tb-level" data-v="'+a+'" aria-pressed="'+(a===lv)+'">'+TRI_CONF[a]+'</button>'}).join('')+'</div></div>'+
+  '<div id="triMin" style="display:flex;flex-direction:column;gap:6px">'+(tpl?'<div class="small muted">จำนวนคำตอบถูกขั้นต่ำจะคำนวณเมื่อนำ template ไปใช้ในโครงการและกำหนดจำนวนผู้ทดสอบ</div>':triPlanText(t))+'</div></div>'}
+/* บรรทัดสรุปในการ์ดแบบทดสอบ */
+function triLine(t){if(t.type!=='triangle')return '';var P=triPlan(t),lv=triLv(t);
+ return '<div class="small" style="margin-top:4px">ระดับความเชื่อมั่น <b>'+TRI_CONF[lv]+'</b> (α = '+lv+')'+(P?(P.c===null?' · ผู้ทดสอบ '+P.n+' คนน้อยเกินกว่าจะให้ผลแตกต่างได้':' · ตอบถูกขั้นต่ำ <b class="num">'+P.c+'</b> จาก '+P.n+' คนที่วางแผนไว้')+(P.low?' · <b>น้อยกว่า 7 คน</b>':''):'')+'</div>'}
+function triJudge(n,correct){
+ var crit={},sig=null;
+ TRI_LEVELS.forEach(function(a){crit[a]=triExact(n,+a);if(crit[a]!==null&&correct>=crit[a])sig=a});
+ return {crit:crit,sig:sig,note:TRI_CALC};
+}
+/* คำตอบคำถามเลือกตอบจากไฟล์จริง: หลักที่ i = ผู้ทดสอบคนที่ i, ตัวเลข = ลำดับตัวเลือก */
+var USE_OPTS=['ปรุงอาหาร','ชงน้ำผลไม้ ชงดื่ม','ขนม เบเกอรี่','โยเกิร์ต','ปั่นสมูทตี้','แคปซูล','ผงปรุงรส','สีผสมอาหาร','ไอศกรีม'],USE={'153':'1172175222323271837537112221215155127151221122741121221251417722172112246212113731331411215211211255','486':'2252222225222532822422252225924252122255222222222422222252524242222252243222225225322555225522222545','729':'3312331333331333882333233333323223323323335331333321253232313321311332343332333331333135531533323333','268':'3312121111536611867313212325211121133233331212712321243231211322111252343312121111333111511512315113','594':'2252224322432533832535252225925222325355422323224222553232222942322532442432235395323533522522315325'};
+var ACC={'638':'11112111111111221111'},BUY={'638':'11112111111111233211'};
+/* คำถามเลือกตอบของตัวอย่างหนึ่ง: [หัวข้อ, ตัวเลือก, คำตอบรายคน, ชื่อการ์ด] */
+function choiceQs(x,code){var o=[];if(!x.real||x.type!=='hedonic')return o;
+ if(USE[code])o.push(['แนวทางการบริโภค',USE_OPTS,USE[code],'แนวทางการบริโภคที่ผู้ทดสอบเลือก']);
+ if(ACC[code])o.push(['การยอมรับ',['ยอมรับ','ไม่ยอมรับ'],ACC[code],'การยอมรับผลิตภัณฑ์']);
+ if(BUY[code])o.push(['ความตั้งใจซื้อ',['ซื้อ','ไม่ซื้อ','ไม่แน่ใจ'],BUY[code],'ความตั้งใจซื้อ']);
+ return o}
+function choiceAns(q,i){return q[1][+q[2].charAt(i)-1]||'—'}
+function choiceCount(q,k){return q[2].split('').filter(function(d){return +d===k+1}).length}
+/* การ์ดผลคำถามเลือกตอบ ใต้กราฟความชอบ */
+function realExtra(x){
+ if(!x.real||!x.samples.length)return '';
+ function card(title,table,note){return '<section class="card"><div class="card-h"><h3>'+title+'</h3></div><div class="tbl-wrap">'+table+'</div><p class="small muted" style="margin-top:10px">'+note+'</p></section>'}
+ return choiceQs(x,x.samples[0].code).map(function(q,qi){var n=q[2].length,all=x.samples.map(function(s){return choiceQs(x,s.code)[qi]});
+  if(all.length===1)return card(q[3],'<table><thead><tr><th>คำตอบ</th><th class="r">จำนวนคน</th><th class="r">ร้อยละ</th><th style="width:45%"></th></tr></thead><tbody>'+q[1].map(function(o,k){var c=choiceCount(q,k);return '<tr><td>'+o+'</td><td class="r num">'+c+'</td><td class="r num">'+f2(100*c/n)+'</td><td><div class="prog" style="height:12px"><i style="width:'+(100*c/n)+'%"></i></div></td></tr>'}).join('')+'</tbody></table>','ผู้ตอบ '+n+' คน');
+  var top=all.map(function(a){return Math.max.apply(null,a[1].map(function(o,k){return choiceCount(a,k)}))});
+  return card(q[3],'<table><thead><tr><th>แนวทาง</th>'+x.samples.map(function(s){return '<th class="r"><span class="mono">'+s.code+'</span><div class="small muted" style="font-weight:400">'+esc(s.name)+'</div></th>'}).join('')+'</tr></thead><tbody>'+q[1].map(function(o,k){return '<tr><td>'+o+'</td>'+all.map(function(a,si){var c=choiceCount(a,k);return '<td class="r num"'+(c===top[si]?' style="background:var(--accent-soft);font-weight:700"':'')+'>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>','จำนวนคนที่เลือก จาก '+n+' คน (ตัวเลขจึงเท่ากับร้อยละ) คนละ 1 ข้อต่อตัวอย่าง · ช่องที่เน้นสีคือข้อที่เลือกมากที่สุดของตัวอย่างนั้น')}).join('');
+}
 var TRI_BY={'PRJ-2569-014':{n:27,correct:17,pick:{'205':17,'418':6,'736':4},crit:{'0.05':14,'0.01':16,'0.001':18}},'PRJ-2569-015':{n:30,correct:19,pick:{'205':19,'418':6,'736':5},crit:{'0.05':15,'0.01':17,'0.001':19}}};
 var IRP_DATA=[{a:'ความหวาน',s381:5.8,i381:6.5,s640:6.7,i640:6.5},{a:'ความเปรี้ยว',s381:6.2,i381:4.9,s640:5.0,i640:4.9},{a:'ความข้นหนืด',s381:4.1,i381:5.6,s640:5.3,i640:5.6},{a:'กลิ่นเสาวรส',s381:6.0,i381:6.3,s640:4.4,i640:6.3}];
 
@@ -780,9 +852,8 @@ function pCode(){
 }
 /* รหัส demo สำหรับกรรมการ: อยู่นอกการ์ดผู้ทดสอบ (ไม่ใช่สิ่งที่ผู้ทดสอบเห็นจริง) */
 function pDemoCodes(){
- return '<div class="note" style="max-width:880px;width:100%">'+I.info+'<div><b>สำหรับกรรมการ:</b> รหัสเริ่มทดสอบสำหรับ demo (กดเพื่อกรอก)<div class="demo-codes" style="margin-top:8px">'+
- PROJECTS.filter(function(p){return p.status!=='draft'}).map(function(p){return p.tests.map(function(t){return '<button data-act="pan-fill" data-code="'+t.start+'"><b>'+t.start+'</b><span class="muted">'+TYPE_SHORT[t.type]+' · '+esc(p.name)+(p.status==='closed'?' · โครงการปิดแล้ว':t.run==='on'?' · <b style="color:var(--ok)">กำลังทดสอบ</b>':t.run==='closed'?' · ปิดรับแล้ว':' · ยังไม่เริ่ม')+'</span></button>'}).join('')}).join('')+
- '</div></div></div>';
+ var list=[];PROJECTS.forEach(function(p){if(p.status==='open')p.tests.forEach(function(t){list.push({p:p,t:t})})});
+ return '<div class="note" style="max-width:880px;width:100%">'+I.info+'<div><b>สำหรับกรรมการ:</b> '+(list.length?'รหัสเริ่มทดสอบสำหรับ demo (กดเพื่อกรอก · ข้อมูลสมมติ)<div class="demo-codes" style="margin-top:8px">'+list.map(function(o){return '<button data-act="pan-fill" data-code="'+o.t.start+'"><b>'+o.t.start+'</b><span class="muted">'+TYPE_SHORT[o.t.type]+' · '+esc(o.p.name)+(o.t.run==='on'?' · <b style="color:var(--ok)">กำลังทดสอบ</b>':o.t.run==='closed'?' · ปิดรับแล้ว':' · ยังไม่เริ่ม')+'</span></button>'}).join('')+'</div>':'ตอนนี้ไม่มีแบบทดสอบที่เปิดรับคำตอบ')+'</div></div>';
 }
 function icfHtml(text,pn){return String(text).split(/\n+/).filter(function(l){return l.trim()}).map(function(l){var h=/^##\s*/.test(l),s=esc(l.replace(/^##\s*/,'').replace(/\{\{ชื่อโครงการ\}\}/g,pn||'(ชื่อโครงการ)'));return h?'<b>'+s+'</b>':'<p>'+s+'</p>'}).join('')}
 function pConsent(){
@@ -913,11 +984,13 @@ function viewOpDash(){
   (function(){var q=SUBS.filter(function(s){return s.st==='รอส่ง'}).length;return kpi('คำตอบรอส่ง (ออฟไลน์)',q,q?'จะส่งเมื่อเชื่อมต่อกลับ':'ทุกเครื่องส่งครบแล้ว')})()+
  '</div>'+
  '<section class="card"><div class="card-h"><h3>โครงการที่เปิดรับคำตอบ</h3><a href="#op-projects" class="small" style="color:var(--accent)">ดูทั้งหมด</a></div><div class="tbl-wrap"><table class="tbl-tight dash-proj"><thead><tr><th>โครงการ</th><th>รูปแบบ</th><th>ช่วงเวลา</th><th>ความคืบหน้า</th><th class="r">ผู้ตอบ / เป้าหมาย (ต่อแบบทดสอบ)</th><th></th></tr></thead><tbody>'+
- open.map(function(p){var pc=Math.round(projDone(p)/Math.max(1,projMax(p))*100);return '<tr><td><a href="#op-project" data-act="open-proj" data-id="'+p.id+'" style="color:var(--ink);font-weight:500">'+esc(p.name)+'</a>'+runLine(p)+'</td><td>'+typeChips(p)+'</td><td class="small">'+p.from+' –<br>'+p.to+'</td><td><div class="prog"><i style="width:'+pc+'%"></i></div></td><td class="r">'+testProgList(p)+'</td><td><a class="btn" href="#op-project" data-act="open-proj" data-tab="results" data-id="'+p.id+'">'+I.chart+'ดูผล</a></td></tr>'}).join('')+
+ (open.length?'':'<tr><td colspan="6" class="small muted">ยังไม่มีโครงการที่เปิดรับคำตอบ</td></tr>')+
+ open.map(function(p){var pc=Math.round(projDone(p)/Math.max(1,projMax(p))*100);return '<tr><td><a href="#op-project" data-act="open-proj" data-id="'+p.id+'" style="color:var(--ink);font-weight:500">'+esc(p.name)+'</a>'+(p.mock?' <span class="pill p-draft">'+MOCK_HEAD+'</span>':'')+runLine(p)+'</td><td>'+typeChips(p)+'</td><td class="small">'+p.from+' –<br>'+p.to+'</td><td><div class="prog"><i style="width:'+pc+'%"></i></div></td><td class="r">'+testProgList(p)+'</td><td><a class="btn" href="#op-project" data-act="open-proj" data-tab="results" data-id="'+p.id+'">'+I.chart+'ดูผล</a></td></tr>'}).join('')+
  '</tbody></table></div></section>'+
  '<div class="grid g2"><section class="card"><div class="card-h"><h3>สถานะการส่งล่าสุด</h3></div><div class="tbl-wrap"><table class="tbl-tight"><thead><tr><th>เวลา</th><th>ผู้ทดสอบ</th><th>รหัสแบบทดสอบ</th><th>เวลาที่ใช้</th><th>สถานะ</th></tr></thead><tbody>';
- var rows=[['14:52','P027','2635','6:24 นาที','ส่งสำเร็จ','p-open'],['14:49','P018','3348','8:05 นาที','ส่งสำเร็จ','p-open'],['14:41','P026','2635','','กำลังทำ','p-warn'],['14:37','P030','7306','4:48 นาที','ส่งสำเร็จ','p-open'],['14:30','P017','3348','7:31 นาที','ส่งหลังเชื่อมต่อกลับ','p-open']];
+ var rows=[['14:52','P027','2635','6:24 นาที','ส่งสำเร็จ','p-open'],['14:41','P026','2635','','กำลังทำ','p-warn']];
  rows=SUBS.map(function(s){return [s.at,s.who,s.code,s.dur,s.st,s.cls]}).concat(rows).slice(0,5);
+ if(!rows.length)body+='<tr><td colspan="5" class="small muted">ยังไม่มีการส่งคำตอบ</td></tr>';
  body+=rows.map(function(r){return '<tr><td class="num">'+r[0]+'</td><td class="mono">'+r[1]+'</td><td><span class="code-chip">'+r[2]+'</span></td><td class="num small" style="white-space:nowrap">'+(r[3]||'<span class="muted">–</span>')+'</td><td><span class="pill '+r[5]+'">'+r[4]+'</span></td></tr>'}).join('');
  body+='</tbody></table></div></section>'+
  '<section class="card"><div class="card-h"><h3>เครื่อง Client ในห้องทดสอบ</h3></div>'+clientList()+'</section></div>';
@@ -945,11 +1018,14 @@ function clientList(){
 function myProjects(){var n=S.user?S.user.name:'';return PROJECTS.filter(function(p){return p.owner===n||(p.team||[]).indexOf(n)>=0})}
 var PST={open:['ดำเนินการอยู่','กดเพื่อปิดโครงการ'],closed:['ปิดโครงการแล้ว','กดเพื่อเปิดโครงการอีกครั้ง'],draft:['ฉบับร่าง (ยังไม่เปิดรับคำตอบ)','กดเพื่อเปิดรับคำตอบ']};
 function stBtn(p){var s=PST[p.status];return '<button class="st-btn '+p.status+'" data-act="proj-st" data-id="'+p.id+'" title="'+s[1]+'" aria-label="สถานะ: '+s[0]+' ('+s[1]+')">'+s[0]+'</button>'}
+/* รูปแบบการทดสอบของโครงการ (ไม่ซ้ำ; มีหลายแบบทดสอบรูปแบบเดียวกันจะบอกจำนวน) */
+function cardTypes(p){var list=[],n={};p.tests.forEach(function(t){var l=TYPE_NAME[t.type]+(t.type==='hedonic'?' '+hedPoints(t)+' จุด':'');if(!n[l])list.push(l);n[l]=(n[l]||0)+1});
+ return list.length?'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span class="small muted" style="width:100%">รูปแบบการทดสอบ</span>'+list.map(function(l){return '<span class="pill p-open">'+l+(n[l]>1?' × '+n[l]:'')+'</span>'}).join('')+'</div>':''}
 function projCard(p){
  var mine=S.user&&p.owner===S.user.name;
  return '<article class="card pcard" data-q="'+esc(p.name.toLowerCase())+'">'+
   '<h3 class="pcard-t"><a href="#op-project" data-act="open-proj" data-mode="view" data-id="'+p.id+'">'+esc(p.name)+'</a></h3>'+
-  '<div class="pcard-meta"><span><b class="num">'+p.tests.length+'</b> แบบทดสอบ</span>'+stBtn(p)+'</div>'+runLine(p)+
+  '<div class="pcard-meta"><span><b class="num">'+p.tests.length+'</b> แบบทดสอบ</span>'+stBtn(p)+'</div>'+cardTypes(p)+(p.real?'<div><span class="pill p-warn">'+REAL_HEAD+'</span></div>':p.mock?'<div><span class="pill p-draft">'+MOCK_HEAD+'</span></div>':'')+runLine(p)+
   (mine?'':'<div class="small muted">ผู้ร่วมโครงการ · เจ้าของ: '+esc(p.owner)+'</div>')+
   '<div class="btns pcard-act"><a class="btn pri" href="#op-project" data-act="open-proj" data-mode="view" data-id="'+p.id+'">ดูรายละเอียด</a><a class="btn" href="#op-project" data-act="open-proj" data-mode="edit" data-id="'+p.id+'">แก้ไข</a>'+'</div></article>';
 }
@@ -1003,7 +1079,7 @@ function viewOpProject(){
  return shell('op','op-project',body);
 }
 var DEF_DESC='ทดสอบการยอมรับของผู้บริโภคต่อผลิตภัณฑ์สูตรใหม่ ก่อนส่งต่อฝ่ายผลิต';
-function peDraft(p){S.pe=S.pe||{};if(!S.pe[p.id])S.pe[p.id]={name:p.name,desc:p.desc||DEF_DESC,from:p.from+' 09:00',to:p.to+' 16:30'};return S.pe[p.id]}
+function peDraft(p){S.pe=S.pe||{};if(!S.pe[p.id])S.pe[p.id]={name:p.name,desc:p.desc||DEF_DESC,from:p.real?p.from:p.from+' 09:00',to:p.real?p.to:p.to+' 16:30'};return S.pe[p.id]}
 function peSync(){var p=curProj(),d=peDraft(p);['name','desc','from','to'].forEach(function(k){var e=document.getElementById('pi-'+k);if(e)d[k]=e.value})}
 /* ขั้นที่ 1 ข้อมูลทั่วไป: ช่องและลำดับเดียวกับหน้าสร้างโครงการ */
 function peInfoForm(p,d){
@@ -1013,7 +1089,7 @@ function peInfoForm(p,d){
 /* หน้าดูรายละเอียด: ข้อมูลทั่วไป → แบบทดสอบ (เอาส่วนสรุปออก Bank 2026-12-18) */
 function projDetail(p){
  var d=peDraft(p),all=allTests(p);
- return '<div class="grid">'+
+ return '<div class="grid">'+(p.real?realNote(p):p.mock?mockNote():'')+
  '<section class="card pv-sec"><h3 class="pv-h">ข้อมูลทั่วไป</h3><dl class="pv-kv">'+
   '<dt>ชื่อโครงการ</dt><dd><b>'+esc(d.name)+'</b></dd><dt>รายละเอียด</dt><dd>'+esc(d.desc)+'</dd><dt>วันเวลาเปิดรับคำตอบ</dt><dd>'+esc(d.from)+'</dd><dt>วันเวลาปิดรับคำตอบ</dt><dd>'+esc(d.to)+'</dd>'+
   '<dt>เจ้าของโครงการ</dt><dd>'+esc(p.owner)+((p.team||[]).length?' <span class="small muted">· ผู้ร่วมโครงการ: '+p.team.map(esc).join(', ')+'</span>':'')+'</dd><dt>วันที่สร้างโครงการ</dt><dd>'+esc(p.created)+'</dd><dt>แก้ไขล่าสุด</dt><dd>'+esc(p.updated)+'</dd></dl></section>'+
@@ -1042,7 +1118,7 @@ function allTests(p){return p.tests.concat(p.added||[])}
    o.live = แบบทดสอบที่บันทึกแล้ว (แสดงสถานะผู้ตอบ ปุ่มสุ่มรหัส/เปลี่ยนลำดับ), o.p/o.i = โครงการและลำดับแบบทดสอบ */
 function ptN(n,txt){return '<span class="pt-n">'+n+'</span>'+txt}
 function typeLine(t){return '<span class="pill p-open">'+TYPE_NAME[t.type]+'</span>'+(t.type==='hedonic'?' <span class="small">สเกลความชอบ <b>'+hedPoints(t)+' จุด</b> ใช้กับคำถามสเกลความชอบทุกข้อ</span>':t.type==='triangle'?' <span class="small muted">2 ตัวอย่าง เสิร์ฟ 3 ถ้วย (A, A, B)</span>':' <span class="small muted">สเกลเส้นตรง 10 ซม. ค่า 0–10</span>')}
-function formLine(t){ensureForm(t);return (t.fields.length?t.fields.map(function(f){return '<span class="code-chip" style="font-family:var(--font);font-weight:500">'+esc(f.n)+(f.req?' *':'')+'</span>'}).join(' '):'<span class="muted">ไม่มีช่องข้อมูล</span>')+'<div class="small muted" style="margin-top:4px">เอกสารยินยอม (ICF): '+(t.icf?'เฉพาะแบบทดสอบนี้ ฉบับที่ '+t.icf.ver:'เอกสารกลาง ฉบับที่ '+S.icf.ver)+'</div>'}
+function formLine(t){ensureForm(t);return (t.fields.length?t.fields.map(function(f){return '<span class="code-chip" style="font-family:var(--font);font-weight:500">'+esc(f.n)+(f.req?' *':'')+'</span>'}).join(' '):'<span class="muted">'+(t.real?NOREC:'ไม่มีช่องข้อมูล')+'</span>')+'<div class="small muted" style="margin-top:4px">เอกสารยินยอม (ICF): '+(t.real?NOREC:t.icf?'เฉพาะแบบทดสอบนี้ ฉบับที่ '+t.icf.ver:'เอกสารกลาง ฉบับที่ '+S.icf.ver)+'</div>'}
 function qsBlock(t){ensureQs(t);return (t.intro?'<p class="small"><span class="muted">คำชี้แจงสำหรับผู้ทดสอบ:</span> '+esc(t.intro)+'</p>':'')+(t.qs.length?'<ol class="pt-ql">'+t.qs.map(function(q){return '<li class="small"><span class="pill p-draft">'+QTYPE[q.t]+'</span> '+qSummary(q)+(q.req?'':' · <span class="muted">ไม่บังคับตอบ</span>')+'</li>'}).join('')+'</ol>':'<p class="small muted">ยังไม่มีคำถาม</p>')}
 function testCardBody(t,o){
  o=o||{};ensureQs(t);ensureForm(t);
@@ -1050,7 +1126,7 @@ function testCardBody(t,o){
   '<dt>'+ptN(1,' รหัสเริ่มทดสอบ')+'</dt><dd><span class="code-chip mono">'+(t.start||'—')+'</span></dd>'+
   '<dt>'+ptN(2,' จำนวนผู้ทดสอบ')+'</dt><dd>'+(o.live?'ผู้ตอบ <b>'+tProg(t)+'</b> คน':'สูงสุด <b class="num">'+(+t.max||0)+'</b> คน')+'</dd>'+
   '<dt>'+ptN(3,' ชื่อแบบทดสอบ')+'</dt><dd><b>'+esc(t.name||'(ยังไม่ได้ตั้งชื่อ)')+'</b>'+(t.tpl?' <span class="small muted">· คัดลอกจาก template: '+esc(t.tpl)+'</span>':'')+'</dd>'+
-  '<dt>'+ptN(4,' รูปแบบการทดสอบ')+'</dt><dd>'+typeLine(t)+'</dd>'+
+  '<dt>'+ptN(4,' รูปแบบการทดสอบ')+'</dt><dd>'+typeLine(t)+triLine(t)+'</dd>'+
   '<dt>'+ptN(5,' ฟอร์มผู้ทดสอบ')+'</dt><dd>'+formLine(t)+'</dd></dl>';
  var six;
  if(o.live){var x=TV(o.p,o.i);six=opCodeMatrix(o.p,o.i)+opSamples(x)}
@@ -1112,10 +1188,10 @@ function planRows(x){ /* ลำดับการเสิร์ฟของผ�
  var m=x.order||S.order,codes=x.samples.map(function(s){return s.code}),n=Math.max(+x.max||0,0),d=+x.done||0,r=rng(S.orderSeed*31+(x.ti||0)*101+7),out=[];
  for(var i=0;i<n;i++){var pid='P'+String(i+1).padStart(3,'0');
   var o=x.type==='triangle'?TRI_PERM[i%6].map(function(k){return codes[k]}):m==='fixed'?codes.slice():m==='random'?shuffle(codes,r):williamsRow(codes.length,i).map(function(k){return codes[k]});
-  out.push({pid:pid,name:PANELISTS[i]?PANELISTS[i].slice(5):'',o:o,st:i<d?'done':i===d?'now':'wait'})}
+  out.push({pid:pid,name:!x.anon&&PANELISTS[i]?PANELISTS[i].slice(5):'',o:o,st:i<d?'done':i===d?'now':'wait'})}
  return out;
 }
-function orderMode(x){return x.type==='triangle'?'วน 6 รูปแบบสมดุล (Triangle)':ORDER_NAME[x.order||S.order]}
+function orderMode(x){return x.real?NOREC:x.type==='triangle'?'วน 6 รูปแบบสมดุล (Triangle)':ORDER_NAME[x.order||S.order]}
 function sampleOf(x,c){return x.samples.filter(function(s){return s.code===c})[0]||{name:''}}
 function panelAdvice(x,cur){ /* ข้อแนะนำจำนวนผู้ทดสอบตามวิธีจัดลำดับเสิร์ฟ */
  var n=x.samples.length;if(n<2)return '';
@@ -1130,6 +1206,7 @@ function panelAdvice(x,cur){ /* ข้อแนะนำจำนวนผู้
  return '<div class="note" style="margin-top:10px">'+I.info+'<div><b>ข้อแนะนำจำนวนผู้ทดสอบ</b> · '+orderMode(x)+'<br><span class="small">'+body+'</span></div></div>';
 }
 function orderBalance(x,rows){
+ if(x.real)return '';
  var n=x.samples.length;if(!n||!rows.length)return '';
  var cnt=x.samples.map(function(){return x.samples.map(function(){return 0})});
  rows.forEach(function(r){r.o.forEach(function(c,pi){var si=x.samples.findIndex(function(s){return s.code===c});if(si>=0)cnt[si][pi]++})});
@@ -1317,9 +1394,10 @@ function xAnswers(x){
   codes.forEach(function(c){if(HED[c]){out.n=Math.max(out.n,HED[c][0].length);out.val[c]=x.attrs.map(function(a,ai){return HED[c][ai]||[]})}});
  } else if(x.type==='irp'){
   var r=rng(99);out.n=+x.done||0;
+  if(x.real){codes.forEach(function(c){out.val[c]=IRPV[c]})} else {
   /* ค่ารายคนกระจายเป็นคู่ บวกและลบเท่ากัน ค่าเฉลี่ยจึงตรงกับค่าในรายงาน */
   function spread(mean){var a=[],i,d;for(i=0;i+1<out.n;i+=2){d=Math.round(r()*15)/10;a.push(Math.round((mean+d)*100)/100,Math.round((mean-d)*100)/100)}if(a.length<out.n)a.push(mean);return a}
-  codes.forEach(function(c){out.val[c]=x.attrs.map(function(a,ai){var d=IRP_DATA[ai];return d&&d['s'+c]!=null?[spread(d['s'+c]),spread(d['i'+c])]:[[],[]]})});
+  codes.forEach(function(c){out.val[c]=x.attrs.map(function(a,ai){var d=IRP_DATA[ai];return d&&d['s'+c]!=null?[spread(d['s'+c]),spread(d['i'+c])]:[[],[]]})});}
  } else {
   var t=TRI_BY[x.id]||TRI_BY['PRJ-2569-015'],pool=[];out.n=t.n;
   codes.forEach(function(c){for(var i=0;i<(t.pick[c]||0);i++)pool.push(c)});
@@ -1351,6 +1429,8 @@ function xReport(p,ti){
   xFrame(sum,top,sum.row-1,2,1,2);
   for(var r=top;r<sum.row;r++){[1,2].forEach(function(c){var s=xCell(sum,r,c).s;s.wrap=1});xCell(sum,r,2).s.h='left';if(r>top)xCell(sum,r,1).s.b=1}
   sum.row++}
+ if(x.real){var nt=sum.row;[REAL_HEAD].concat(realLines(p)).forEach(function(l,i){xPut(sum,sum.row,1,l);xMerge(sum,sum.row,1,sum.row,2);var s=xCell(sum,sum.row,1).s;s.wrap=1;if(!i)s.b=1;sum.row++});xFrame(sum,nt,sum.row-1,2,1,2);sum.row++}
+ if(p.mock){xPut(sum,sum.row,1,MOCK_HEAD+': '+MOCK_LINE);xMerge(sum,sum.row,1,sum.row,2);var ms=xCell(sum,sum.row,1).s;ms.wrap=1;ms.b=1;xFrame(sum,sum.row,sum.row,2,1,2);sum.row+=2}
  block('ข้อมูลโครงการ',[['ชื่อโครงการ',p.name],['รายละเอียด',p.desc||DEF_DESC],['ชุดทดสอบ',method],['วันเริ่ม',p.from],['วันสิ้นสุด',p.to],['จำนวนผู้ทดสอบที่กำหนด',+x.max||0],['สถานะ',st[p.status]],['เจ้าของโครงการ',p.owner],['ส่งคำตอบแล้ว (ครั้ง)',A.n],['สร้างรายงานเมื่อ',new Date().toLocaleString('th-TH')]]);
  var info=[['ชื่อแบบทดสอบ',x.name||method],['รหัสเริ่มทดสอบ',x.start||'—'],['รูปแบบการทดสอบ',method],['จำนวนผู้ทดสอบที่กำหนด',+x.max||0],['ส่งคำตอบแล้ว',A.n]];
  if(x.type==='hedonic')info.push(['ระดับ Hedonic',hedPoints(x)]);
@@ -1375,10 +1455,13 @@ function xReport(p,ti){
  }
  if(x.type==='hedonic'){
   table('ค่าเฉลี่ยความชอบรายคุณลักษณะ (± SD): '+title,'คุณลักษณะ',x.attrs,x.samples.map(function(s){return {name:label(s),values:x.attrs.map(function(a,ai){return meanOf(A.val[s.code]&&A.val[s.code][ai])}),spread:x.attrs.map(function(a,ai){return sdOf(A.val[s.code]&&A.val[s.code][ai])})}}),hedPoints(x),false,true);
+  choiceQs(x,codes[0]).forEach(function(q,qi){chart.breaks.push(chart.row-1);table(q[3]+' (ร้อยละ): '+title,'คำตอบ',q[1],x.samples.map(function(s){var a=choiceQs(x,s.code)[qi];return {name:label(s),values:a[1].map(function(o,k){return 100*choiceCount(a,k)/a[2].length})}}),null,false,true)});
  } else if(x.type==='irp'){
-  x.samples.forEach(function(s){table('Sample เทียบ Ideal (ซม.): '+label(s),'คุณลักษณะ',x.attrs,[0,1].map(function(part){return {name:part?'Ideal':'Sample',values:x.attrs.map(function(a,ai){var d=IRP_DATA[ai];return d?d[(part?'i':'s')+s.code]:null})}}),10,x.attrs.length>=3,true)});
+  x.samples.forEach(function(s){table('Sample เทียบ Ideal (ซม.): '+label(s),'คุณลักษณะ',x.attrs,[0,1].map(function(part){return {name:part?'Ideal':'Sample',values:x.attrs.map(function(a,ai){var d=irpData(x)[ai];return d?d[(part?'i':'s')+s.code]:null})}}),10,x.attrs.length>=3,true)});
  } else {
   var right=A.picks.filter(function(c){return c===odd.code}).length;
+  var TP=triPick(TRI_BY[x.id]||TRI_BY['PRJ-2569-015'],x);
+  if(TP.crit!==null)table('ตอบถูกเทียบค่าขั้นต่ำ ที่ความเชื่อมั่น '+TP.conf+': '+title,'รายการ',['ตอบถูกจริง','ขั้นต่ำที่ต้องได้'],[{name:'จำนวนคน',values:[right,TP.crit]}],null,false,false);
   table('จำนวนผู้ตอบถูกและผิด: '+title,'ผล',['ตอบถูก','ตอบผิด'],[{name:'จำนวนคน',values:[right,A.n-right]}],null,false,false);
   table('ตัวอย่างที่ผู้ทดสอบเลือกว่าต่าง: '+title,'ตัวอย่าง',x.samples.map(label),[{name:'จำนวนคน',values:codes.map(function(c){return A.picks.filter(function(y){return y===c}).length})}],null,false,false);
  }
@@ -1405,17 +1488,22 @@ function xReport(p,ti){
    for(var c=1;c<=cols;c++)xCell(stat,stat.row,c).s.b=1;
    xFrame(stat,top,stat.row,cols,2,2);for(var r=top+2;r<stat.row;r++)xCell(stat,r,1).s.h='center';
    stat.row+=2});
+  choiceQs(x,codes[0]).forEach(function(q,qi){
+   xSub(stat,q[3]);top=stat.row;xPut(stat,top,1,'คำตอบ');heads(top);x.samples.forEach(function(s,i){xRow(stat,top+1,at(i),['จำนวน','ร้อยละ'])});xMerge(stat,top,1,top+1,2);stat.row=top+2;
+   q[1].forEach(function(o,k){xPut(stat,stat.row,1,o);xMerge(stat,stat.row,1,stat.row,2);x.samples.forEach(function(s,i){var a=choiceQs(x,s.code)[qi],c=choiceCount(a,k);xPut(stat,stat.row,at(i),c);xPut(stat,stat.row,at(i)+1,100*c/a[2].length,'0.00')});stat.row++});
+   xFrame(stat,top,stat.row-1,cols,2,2);stat.row+=2});
  } else if(x.type==='irp'){
   var first=stat.row;xRow(stat,first,1,['คุณลักษณะ',null,'ตัวอย่าง','N','Sample','Ideal','ผลต่าง','อัตราส่วน','การแปลผล']);xMerge(stat,first,1,first,2);stat.row++;
-  x.samples.forEach(function(s){x.attrs.forEach(function(a,ai){var d=IRP_DATA[ai];if(!d||d['s'+s.code]==null)return;var sv=d['s'+s.code],iv=d['i'+s.code],ratio=sv/iv;
-   xRow(stat,stat.row,1,[a,null,pname(s.name),A.n]);xRow(stat,stat.row,5,[sv,iv,sv-iv,ratio],'0.00');
-   xPut(stat,stat.row,9,ratio<0.9?'น้อยไป':ratio>1.1?'มากไป':'ใกล้ Ideal');xCell(stat,stat.row,3).s.wrap=1;xCell(stat,stat.row,9).s.wrap=1;xMerge(stat,stat.row,1,stat.row,2);stat.row++})});
-  xFrame(stat,first,stat.row-1,9,1,2);xNote(stat,'หมายเหตุ: สเกลยาว 10 ซม. อัตราส่วน = Sample / Ideal ช่วง 0.90–1.10 ถือว่าใกล้ค่าอุดมคติ (สูตรรอยืนยันกับผู้ว่าจ้าง)');
+  x.samples.forEach(function(s){x.attrs.forEach(function(a,ai){var d=irpData(x)[ai];if(!d||d['s'+s.code]==null)return;var sv=d['s'+s.code],iv=d['i'+s.code],ratio=irpRatio(A,s.code,ai);
+   xRow(stat,stat.row,1,[a,null,pname(s.name),x.real?d['n'+s.code]:A.n]);xRow(stat,stat.row,5,[sv,iv,sv-iv,ratio],'0.00');
+   xPut(stat,stat.row,9,+f2(ratio)<0.9?'น้อยไป':+f2(ratio)>1.1?'มากไป':'ใกล้ Ideal');xCell(stat,stat.row,3).s.wrap=1;xCell(stat,stat.row,9).s.wrap=1;xMerge(stat,stat.row,1,stat.row,2);stat.row++})});
+  xFrame(stat,first,stat.row-1,9,1,2);xNote(stat,'หมายเหตุ: สเกลยาว 10 ซม. อัตราส่วน = หาร Sample ด้วย Ideal รายคนก่อนแล้วเฉลี่ย (ไม่นับคนที่ไม่ตอบหรือ Ideal = 0) ช่วง 0.90–1.10 ถือว่าใกล้ค่าอุดมคติ (สูตรรอยืนยันกับผู้ว่าจ้าง)');
  } else {
-  var t=TRI_BY[x.id]||TRI_BY['PRJ-2569-015'],sig=t.correct>=t.crit['0.001']?'0.001':t.correct>=t.crit['0.01']?'0.01':t.correct>=t.crit['0.05']?'0.05':null;
-  var lines=[['จำนวนผู้ทดสอบที่ส่งคำตอบ (N)',t.n],['ตอบถูก',t.correct],['ร้อยละตอบถูก',100*t.correct/t.n,'0.00']].concat(['0.05','0.01','0.001'].map(function(a){return ['จำนวนตอบถูกขั้นต่ำ (α = '+a+')',t.crit[a]]}),[['สรุป',sig?'แตกต่างอย่างมีนัยสำคัญที่ α = '+sig:'ไม่แตกต่างอย่างมีนัยสำคัญ']]);
+  var t=TRI_BY[x.id]||TRI_BY['PRJ-2569-015'],P=triPick(t,x),J=P.J,sig=P.pass?P.lv:null;
+  var lines=[['ระดับความเชื่อมั่นที่ตั้งไว้ตอนออกแบบ',TRI_CONF[P.design]+' (α = '+P.design+')'],['ระดับความเชื่อมั่นที่เลือก',P.conf+' (α = '+P.lv+')'],['จำนวนผู้ทดสอบที่ส่งคำตอบ (N)',t.n],['ตอบถูก',t.correct],['ร้อยละตอบถูก',100*t.correct/t.n,'0.00']].concat(['0.05','0.01','0.001'].map(function(a){return ['จำนวนตอบถูกขั้นต่ำ (α = '+a+', '+TRI_STAR[a]+')',J.crit[a]===null?'—':J.crit[a]]}),[['สรุป',sig?'แตกต่างอย่างมีนัยสำคัญ ที่ความเชื่อมั่น '+P.conf+' ('+TRI_STAR[sig]+')':'ไม่แตกต่างอย่างมีนัยสำคัญ ที่ความเชื่อมั่น '+P.conf]]);
   var f0=stat.row;[['รายการ','ผล']].concat(lines).forEach(function(l){xPut(stat,stat.row,1,l[0]);xPut(stat,stat.row,3,l[1],l[2]);xMerge(stat,stat.row,1,stat.row,2);xMerge(stat,stat.row,3,stat.row,5);stat.row++});
   xFrame(stat,f0,stat.row-1,5,1,2);
+  xNote(stat,TRI_REF);xNote(stat,'ตาราง FAO: '+TRI_REF_URL);
  }
  xWidths(stat,11,[11,9]);if(x.type==='irp')stat.widths[3]=24;
 
@@ -1444,7 +1532,7 @@ function xReport(p,ti){
  /* 6. รายบุคคล: หัวตารางสองชั้น ตัวอย่างอยู่แถบบน คุณลักษณะอยู่ใต้ */
  var groups=[];
  if(x.type==='triangle')groups.push({name:method,heads:['ลำดับที่ได้รับ','เลือกว่าต่าง','ผล'],value:function(i,k){var w=A.panel[i];return k===0?w.order.join(' → '):k===1?A.picks[i]:A.picks[i]===odd.code?'ถูก':'ผิด'}});
- else x.samples.forEach(function(s){var heads2=[],keys=[];x.attrs.forEach(function(a,ai){if(A.irp){heads2.push(a+' (Sample)',a+' (Ideal)');keys.push([ai,0],[ai,1])}else{heads2.push(a);keys.push([ai,0])}});groups.push({name:label(s),heads:heads2,value:function(i,k){return val(s.code,keys[k][0],i,keys[k][1])}})});
+ else x.samples.forEach(function(s){var heads2=[],keys=[];x.attrs.forEach(function(a,ai){if(A.irp){heads2.push(a+' (Sample)',a+' (Ideal)');keys.push([ai,0],[ai,1])}else{heads2.push(a);keys.push([ai,0])}});choiceQs(x,s.code).forEach(function(q,qi){heads2.push(q[0]);keys.push([-1,qi])});groups.push({name:label(s),heads:heads2,value:function(i,k){return keys[k][0]<0?choiceAns(choiceQs(x,s.code)[keys[k][1]],i):val(s.code,keys[k][0],i,keys[k][1])}})});
  xPut(ind,1,1,'ผู้ทดสอบ');xPut(ind,1,2,'สถานะ');xMerge(ind,1,1,2,1);xMerge(ind,1,2,2,2);
  var col=3;groups.forEach(function(g){xPut(ind,1,col,g.name);xMerge(ind,1,col,1,col+g.heads.length-1);g.heads.forEach(function(h,k){xPut(ind,2,col+k,h)});g.col=col;col+=g.heads.length});
  A.panel.forEach(function(w,i){xPut(ind,3+i,1,w.pid);xPut(ind,3+i,2,'ส่งแล้ว');groups.forEach(function(g){g.heads.forEach(function(h,k){xPut(ind,3+i,g.col+k,g.value(i,k),cm)})})});
@@ -1456,7 +1544,7 @@ function xReport(p,ti){
  var rr=2;
  A.panel.forEach(function(w,i){
   if(x.type==='triangle'){xRow(raw,rr++,1,[w.pid,1,w.order.join('/'),w.order.map(nm).join('/'),'ตัวอย่างที่ต่าง (ตำแหน่ง)',w.order.indexOf(A.picks[i])+1]);return}
-  w.order.forEach(function(c,oi){x.attrs.forEach(function(a,ai){(A.irp?['Sample','Ideal']:['']).forEach(function(part,j){var v=val(c,ai,i,j);if(v===null)return;xRow(raw,rr,1,[w.pid,oi+1,c,nm(c),a+(part?' ('+part+')':''),v]);if(cm)xCell(raw,rr,6).s.fmt=cm;rr++})})})});
+  w.order.forEach(function(c,oi){x.attrs.forEach(function(a,ai){(A.irp?['Sample','Ideal']:['']).forEach(function(part,j){var v=val(c,ai,i,j);if(v===null)return;xRow(raw,rr,1,[w.pid,x.real?NOREC:oi+1,c,nm(c),a+(part?' ('+part+')':''),v]);if(cm)xCell(raw,rr,6).s.fmt=cm;rr++})});choiceQs(x,c).forEach(function(q){xRow(raw,rr++,1,[w.pid,NOREC,c,nm(c),q[0],choiceAns(q,i)])})})});
  xFrame(raw,1,Math.max(1,rr-1),6,1,0);xFit(raw);raw.freeze=[1,1];raw.landscape=true;
 
  /* 8. ประวัติแก้ไข */
@@ -1474,9 +1562,10 @@ function reportXlsx(p,ti){
  var blob=xBook(xReport(p,ti));
  var fn=('รายงานผล_'+(x.start||'')+'_'+TYPE_NAME[x.type]+(x.name?'_'+x.name:'')).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,'_').slice(0,80)+'.xlsx';
  var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);
- toast('ดาวน์โหลด '+fn+' แล้ว (Demo: ข้อมูลจำลอง)');
+ toast('ดาวน์โหลด '+fn+' แล้ว '+(x.real?'(ข้อมูลจริงจากการทดสอบ)':'(Demo: ข้อมูลจำลอง)'));
 }
 function orderTable(x,rows,title,prev){
+ if(x.real)return noOrderCard();
  var tri=x.type==='triangle',odd=tri?(x.samples.filter(function(s){return s.role==='B'})[0]||x.samples[2]||{}).code:null;
  var stp={done:'<span class="pill p-open">ส่งแล้ว</span>',now:'<span class="pill p-warn">คนถัดไป</span>',wait:'<span class="pill p-draft">ยังไม่เข้าร่วม</span>'};
  var xi=ORDX.push({x:x,prev:!!prev})-1;
@@ -1493,6 +1582,7 @@ function orderPreview(x,title){ /* ตัวอย่างลำดับกา
  var rows=planRows(x);return orderTable(x,rows,title||'ตัวอย่างลำดับการเสิร์ฟ (ผู้ทดสอบ '+rows.length+' คน)',true)+orderBalance(x,rows);
 }
 function opSamples(p){
+ if(p.real)return noOrderCard();
  var ord=p.order||S.order,codes=p.samples.map(function(s){return s.code}),rows=planRows(p);
  return '<section class="card"><div class="card-h"><h3>ลำดับการเสิร์ฟ'+tag('FR-15')+'</h3>'+'</div>'+(p.type==='triangle'?'':orderSeg('order',ord))+
  (p.type==='triangle'?'<p class="small muted">Triangle Test: แต่ละคนได้ 3 ถ้วย (A 2 ถ้วย B 1 ถ้วย) ระบบวนลำดับถ้วยครบ 6 รูปแบบ ตัวที่ต่างจึงอยู่ทุกตำแหน่งเท่า ๆ กัน สมดุลครบเมื่อจำนวนผู้ทดสอบเป็นทวีคูณของ 6</p>':orderNote(ord,codes.length,p.max))+
@@ -1627,18 +1717,19 @@ function resultsTab(p){
  if(S.rep.ti>=p.tests.length)S.rep.ti=0;
  var k=S.rep.kind,x=TV(p,S.rep.ti),t0=p.tests[S.rep.ti];
  var body=k==='answers'?opResults(p):repBody(x,k);
- return '<section class="card res-card"><div class="res-top"><div class="pt-name">'+esc(t0.name||'(ยังไม่ได้ตั้งชื่อ)')+'</div>'+
+ return (x.real?realNote(p):p.mock?mockNote():'')+'<section class="card res-card"><div class="res-top"><div class="pt-name">'+esc(t0.name||'(ยังไม่ได้ตั้งชื่อ)')+'</div>'+
   /* แท็บลำดับการเสิร์ฟมีปุ่มส่งออก Excel ของตารางอยู่แล้ว จึงไม่แสดงซ้ำ */
   (k==='order'?'':'<button class="btn pri" data-act="excel">'+I.dl+'ส่งออก Excel'+tag('FR-30')+'</button>')+'</div>'+
   /* รายละเอียดแบบทดสอบแยกช่องละหัวข้อ ขนาดเท่ากัน (Bank 2026-12-25) */
   '<dl class="res-info"><div><dt>รหัสทดสอบ</dt><dd><span class="code-chip mono">'+(t0.start||'—')+'</span></dd></div>'+
   '<div><dt>รูปแบบการทดสอบ</dt><dd><span class="pill p-open">'+TYPE_NAME[x.type]+'</span></dd></div>'+
   '<div><dt>ผู้ตอบ</dt><dd><b class="num">'+(k==='answers'&&p.tests.length>1?projDone(p)+' / '+projMax(p)+'</b> คำตอบ <span class="small muted">(รวมทุกแบบทดสอบ)</span>':x.done+' / '+x.max+'</b> คน')+tag('FR-25')+'</dd></div>'+
-  '<div><dt>ช่วงเวลารับคำตอบ</dt><dd><span>'+p.from+' –</span><span>'+p.to+'</span></dd></div></dl></section>'+
+  '<div><dt>ช่วงเวลารับคำตอบ</dt><dd>'+(p.real?'<span>'+NOREC+'</span>':'<span>'+p.from+' –</span><span>'+p.to+'</span>')+'</dd></div></dl></section>'+
   '<div class="subtabs res-tabs" role="tablist" aria-label="ประเภทผลลัพธ์">'+RES_TABS.map(function(r){return '<button role="tab" data-act="repk" data-k="'+r[0]+'" aria-selected="'+(k===r[0])+'">'+r[1]+'</button>'}).join('')+'</div>'+
-  '<div class="res-notes"><p class="small muted">รายงาน 6 ประเภทตาม TOR อยู่ในหน้านี้ทั้งหมด'+tag('FR-26')+'</p>'+(k==='answers'?'':'<p class="small muted">ลำดับการเสิร์ฟของแบบทดสอบนี้: <b>'+(x.type==='triangle'?'วน 6 รูปแบบสมดุล':ORDER_NAME[x.order||S.order])+'</b> (บันทึกในรายงานและไฟล์ Excel)</p>')+'</div>'+(k==='answers'?'':(x.type!=='triangle'&&(x.order||S.order)==='fixed'?'<div class="note warn">'+I.info+'<div>คำเตือน: โครงการนี้ใช้ลำดับคงที่ (Fixed Order) ผลของลำดับการเสิร์ฟปนกับผลของตัวอย่าง (confounded) ความต่างระหว่างตัวอย่างอาจมาจากตำแหน่งที่เสิร์ฟ ควรระวังในการแปลผล</div></div>':''))+body;
+  '<div class="res-notes"><p class="small muted">รายงาน 6 ประเภทตาม TOR อยู่ในหน้านี้ทั้งหมด'+tag('FR-26')+'</p>'+(k==='answers'?'':'<p class="small muted">ลำดับการเสิร์ฟของแบบทดสอบนี้: <b>'+(x.real?NOREC:x.type==='triangle'?'วน 6 รูปแบบสมดุล':ORDER_NAME[x.order||S.order])+'</b>'+(x.real?'':' (บันทึกในรายงานและไฟล์ Excel)')+'</p>')+'</div>'+(k==='answers'?'':(x.type!=='triangle'&&(x.order||S.order)==='fixed'?'<div class="note warn">'+I.info+'<div>คำเตือน: โครงการนี้ใช้ลำดับคงที่ (Fixed Order) ผลของลำดับการเสิร์ฟปนกับผลของตัวอย่าง (confounded) ความต่างระหว่างตัวอย่างอาจมาจากตำแหน่งที่เสิร์ฟ ควรระวังในการแปลผล</div></div>':''))+body;
 }
 function opResults(p){
+ if(p.real)return '<div class="note">'+I.info+'<div>ไฟล์ต้นฉบับไม่มีวันเวลาส่งคำตอบ สถานะการล็อก และประวัติการแก้ไขของแต่ละคน</div></div>';
  var u=S.unlock;
  var rows=PANELISTS.slice(0,8).map(function(n,i){return '<tr><td>'+n.split(' ')[0]+'</td><td class="small">'+(4+i%3)+' ธ.ค. 2569 '+(10+i)+':'+(String(12+i*5).padStart(2,'0'))+'</td><td><span class="pill p-open">'+I.lock+' ล็อกแล้ว</span></td><td><button class="btn" data-act="unlock" data-p="'+n.split(' ')[0]+'">ปลดล็อกเพื่อแก้ไข</button></td></tr>'}).join('');
  var panel='';
@@ -1657,7 +1748,7 @@ function opResults(p){
 /* create project wizard */
 var WZ=['ข้อมูลทั่วไป','แบบทดสอบ','สรุป'];
 function projSummary(name,T,rows,ordNote){T.forEach(ensureQs);T.forEach(ensureForm);return '<div class="tbl-wrap"><table><tbody>'+
-  [['ชื่อโครงการ',esc(name||'(ยังไม่ได้ตั้งชื่อ)')],['แบบทดสอบ ('+T.length+')',T.length?T.map(function(t,i){return '<div style="margin-bottom:6px"><b>'+(i+1)+'. '+TYPE_NAME[t.type]+(t.type==='hedonic'?' · '+t.points+' จุด':'')+'</b>'+(t.tpl?' <span class="muted">(จากคลัง: '+esc(t.tpl)+')</span>':'')+'<div class="small muted">'+t.qs.length+' คำถาม · รหัสเริ่มทดสอบ <b class="mono">'+(t.start||'—')+'</b> · ตัวอย่าง '+t.samples.length+' · ผู้ทดสอบสูงสุด '+(+t.max||0)+' คน · ลำดับเสิร์ฟ: '+(t.type==='triangle'?'วน 6 รูปแบบสมดุล':ORDER_NAME[t.order||'williams'])+'</div><div class="small muted">'+formSummary(t)+(t.fields.length?' ('+t.fields.map(function(f){return esc(f.n)+(f.req?' *':'')}).join(', ')+')':'')+'</div><div class="small">'+t.samples.map(function(s){return '<span class="code-chip">'+s.code+'</span> '+sname(s)}).join(' · ')+'</div></div>'}).join(''):'<span class="muted">ยังไม่มีแบบทดสอบ</span>']].concat(rows).map(function(r){return '<tr><th style="width:180px">'+r[0]+'</th><td style="white-space:normal">'+r[1]+'</td></tr>'}).join('')+
+  [['ชื่อโครงการ',esc(name||'(ยังไม่ได้ตั้งชื่อ)')],['แบบทดสอบ ('+T.length+')',T.length?T.map(function(t,i){return '<div style="margin-bottom:6px"><b>'+(i+1)+'. '+TYPE_NAME[t.type]+(t.type==='hedonic'?' · '+t.points+' จุด':t.type==='triangle'?' · ความเชื่อมั่น '+TRI_CONF[triLv(t)]:'')+'</b>'+(t.tpl?' <span class="muted">(จากคลัง: '+esc(t.tpl)+')</span>':'')+'<div class="small muted">'+t.qs.length+' คำถาม · รหัสเริ่มทดสอบ <b class="mono">'+(t.start||'—')+'</b> · ตัวอย่าง '+t.samples.length+' · ผู้ทดสอบสูงสุด '+(+t.max||0)+' คน · ลำดับเสิร์ฟ: '+(t.type==='triangle'?'วน 6 รูปแบบสมดุล':ORDER_NAME[t.order||'williams'])+'</div><div class="small muted">'+formSummary(t)+(t.fields.length?' ('+t.fields.map(function(f){return esc(f.n)+(f.req?' *':'')}).join(', ')+')':'')+'</div><div class="small">'+t.samples.map(function(s){return '<span class="code-chip">'+s.code+'</span> '+sname(s)}).join(' · ')+'</div></div>'}).join(''):'<span class="muted">ยังไม่มีแบบทดสอบ</span>']].concat(rows).map(function(r){return '<tr><th style="width:180px">'+r[0]+'</th><td style="white-space:normal">'+r[1]+'</td></tr>'}).join('')+
   '</tbody></table></div>'+(T.length?'<h3>ลำดับการเสิร์ฟของแต่ละแบบทดสอบ'+tag('FR-15')+tag('FR-16')+'</h3><p class="small muted" style="margin-top:-8px">ตรวจลำดับที่ผู้ทดสอบแต่ละคนจะได้รับก่อนสร้างโครงการ</p>'+T.map(function(t,i){return '<div class="wz-ord"><div><b>'+(i+1)+'. '+TYPE_NAME[t.type]+'</b>'+(t.name?' · '+esc(t.name):'')+' <span class="small muted">· '+orderMode(t)+' · ผู้ทดสอบ '+(+t.max||0)+' คน</span></div><div style="margin-top:10px;display:flex;flex-direction:column;gap:12px">'+orderPreview(t,'ลำดับที่ผู้ทดสอบแต่ละคนจะได้รับ')+'</div></div>'}).join(''):'')}
 function viewOpNew(){
  var w=S.wz,inner='';w.tests.forEach(ensureQs);if(w.cur>=w.tests.length)w.cur=0;var x=w.tests[w.cur];
@@ -1705,13 +1796,13 @@ function tbCur(){return S.ed?S.ed.draft:S.tb.list[S.tb.sel]}
 /* ---------- แบบทดสอบของโครงการ: สร้างใหม่ตามรูปแบบ หรือคัดลอกจาก template (สำเนาอิสระ แก้แล้วไม่กระทบต้นฉบับ) ---------- */
 var TYPE_CARDS=[['hedonic','Hedonic Scale Test','วัดความชอบด้วยสเกล 5/7/9 จุด รายคุณลักษณะ เช่น สี กลิ่น รสชาติ'],['triangle','Triangle Test','ทดสอบว่าผู้ทดสอบแยกความแตกต่างได้หรือไม่ ชุดละ 3 ตัวอย่าง (2 เหมือน 1 ต่าง)'],['irp','Ideal Ratio Profile','ให้ค่าความเข้มของตัวอย่างเทียบกับค่าอุดมคติ บนสเกลเส้นตรง 10 ซม.']];
 function qKind(x){return x.type==='hedonic'?'hed':'line'}
-function ensureQs(x){if(x.qs)return;if(x.type==='hedonic'&&!x.points)x.points=9;var b=newTemplate(x.type,'');x.intro=b.intro;x.name=x.name||'';x.qs=b.qs.filter(function(q){return q.t!==qKind(x)});syncToQs(x)}
+function ensureQs(x){if(x.qs)return;if(x.real){x.intro='';x.qs=[];if(x.type==='hedonic'&&!x.points)x.points=9;syncToQs(x);(x.extra||[]).forEach(function(q){x.qs.push({t:'choice',attr:'',text:q[0],opts:q[1].slice(),req:true})});return}if(x.type==='hedonic'&&!x.points)x.points=9;var b=newTemplate(x.type,'');x.intro=b.intro;x.name=x.name||'';x.qs=b.qs.filter(function(q){return q.t!==qKind(x)});syncToQs(x)}
 /* คุณลักษณะ/จำนวนจุดในตัวสร้างโครงการ → คำถาม */
 function syncToQs(x){ensureQs(x);if(x.type==='triangle')return;var k=qKind(x),mk=k==='hed'?qHed:qLine,old=x.qs.filter(function(q){return q.t===k}),rest=x.qs.filter(function(q){return q.t!==k});
  x.qs=x.attrs.map(function(a,i){var q=old[i];if(!q)q=mk(a);else if(q.attr!==a){if(q.text===mk(q.attr).text)q.text=mk(a).text;q.attr=a}if(k==='hed'&&q.points!==x.points){q.points=x.points;q.anchors=hedAnchors(x.points).slice()}return q}).concat(rest)}
 /* คำถาม → คุณลักษณะ/จำนวนจุด */
 function syncFromQs(x){if(!x.qs)return;if(x.type!=='triangle')x.attrs=x.qs.filter(function(q){return q.t===qKind(x)}).map(function(q){return q.attr});var h=x.qs.filter(function(q){return q.t==='hed'})[0];if(h)x.points=h.points}
-function projTest(src,type){var b=src?JSON.parse(JSON.stringify(src)):newTemplate(type,''),nt=wzNewTest(b.type);nt.name=src?src.name:'';nt.qs=b.qs;nt.intro=b.intro;nt.tpl=src?src.name:'';nt.samples=[];if(src&&src.fields){nt.fields=JSON.parse(JSON.stringify(src.fields));nt.icf=src.icf?JSON.parse(JSON.stringify(src.icf)):null}syncFromQs(nt);return nt}
+function projTest(src,type){var b=src?JSON.parse(JSON.stringify(src)):newTemplate(type,''),nt=wzNewTest(b.type);nt.name=src?src.name:'';nt.qs=b.qs;nt.intro=b.intro;nt.tpl=src?src.name:'';nt.samples=[];if(src&&src.level)nt.level=src.level;if(src&&src.fields){nt.fields=JSON.parse(JSON.stringify(src.fields));nt.icf=src.icf?JSON.parse(JSON.stringify(src.icf)):null}syncFromQs(nt);return nt}
 function projCodes(p,skip){var u=[];p.tests.concat(p.added||[]).forEach(function(t){if(t!==skip)t.samples.forEach(function(s){u.push(s.code)})});return u}
 var PAGE=5;
 function pager(act,page,total,ctx){
@@ -1746,7 +1837,7 @@ function tbForm(t,nameLabel,ph,part){
   intro='<div class="field full"><label for="tb-intro">คำชี้แจงสำหรับผู้ทดสอบ</label><textarea id="tb-intro" class="inp" data-tb="intro">'+esc(t.intro)+'</textarea></div>';
  if(part==='name')return '<div class="form">'+nm+'</div>';
  if(part==='intro')return '<div class="form">'+intro+'</div>';
- return '<div class="form">'+(part==='type'?'':nm)+'<div class="field full"><label class="ed-h">'+ptN(4,'รูปแบบการทดสอบ')+tag('FR-01')+tag('FR-02')+tag('FR-03')+'</label><div><span class="pill p-open">'+TYPE_NAME[t.type]+'</span></div><span class="hint">1 แบบทดสอบมีได้เพียง 1 รูปแบบการทดสอบ เลือกตอนสร้างและเปลี่ยนภายหลังไม่ได้ ถ้าต้องการรูปแบบอื่นให้เพิ่มเป็นแบบทดสอบใหม่ในโครงการ</span></div>'+hedPointsField(t)+(part==='type'?'':intro)+'</div>';
+ return '<div class="form">'+(part==='type'?'':nm)+'<div class="field full"><label class="ed-h">'+ptN(4,'รูปแบบการทดสอบ')+tag('FR-01')+tag('FR-02')+tag('FR-03')+'</label><div><span class="pill p-open">'+TYPE_NAME[t.type]+'</span></div><span class="hint">1 แบบทดสอบมีได้เพียง 1 รูปแบบการทดสอบ เลือกตอนสร้างและเปลี่ยนภายหลังไม่ได้ ถ้าต้องการรูปแบบอื่นให้เพิ่มเป็นแบบทดสอบใหม่ในโครงการ</span></div>'+hedPointsField(t)+(part==='type'?'':intro)+'</div>'+(part==='type'&&t.type==='triangle'?'<div class="form" style="margin-top:12px">'+triDesign(t,!!(S.ed&&S.ed.kind==='tpl'))+'</div>':'');
 }
 /* จำนวนระดับของ Hedonic อยู่ในหัวข้อรูปแบบการทดสอบ (Bank 2026-12-17) ใช้กับคำถามสเกลความชอบทุกข้อของแบบทดสอบนี้ */
 function hedPoints(t){var h=t.qs&&t.qs.filter(function(q){return q.t==='hed'})[0];return h?h.points:(t.points||9)}
@@ -1966,7 +2057,7 @@ function ptAct(a,el){
  if(a==='es-regen'&&S.ed){var rt=S.ed.draft,er=esCheck(rt);if(er){toast(er);return true}var ncs=genCodes(rt.samples.length,0,testCodes(S.ed.tests||ctxTests(edCtx(S.ed)),S.ed.orig));rt.samples.forEach(function(x,k){x.code=ncs[k]});rr();toast('สุ่มรหัส 3 หลักให้แบบทดสอบนี้แล้ว: '+ncs.join(', '));return true}
  if(a==='pt-order'&&S.ed){S.ed.draft.order=el.dataset.v;rr();return true}
  if(a==='pt-gotolib'){closeModal();location.hash='op-tests';return true}
- if(a==='pt-savetpl'){var tt=allTests(curProj())[i];ensureQs(tt);S.tb.list.push({name:(tt.name||TYPE_NAME[tt.type])+' (จากโครงการ)',owner:S.user.u,type:tt.type,status:'draft',used:0,updated:'วันนี้',intro:tt.intro,qs:JSON.parse(JSON.stringify(tt.qs)),fields:JSON.parse(JSON.stringify(ensureForm(tt).fields)),icf:tt.icf?JSON.parse(JSON.stringify(tt.icf)):null});toast('บันทึกเป็น template ใหม่ในคลังแล้ว (ฉบับร่าง) โครงการนี้ยังใช้สำเนาของตัวเอง');return true}
+ if(a==='pt-savetpl'){var tt=allTests(curProj())[i];ensureQs(tt);S.tb.list.push({level:tt.type==='triangle'?triLv(tt):undefined,name:(tt.name||TYPE_NAME[tt.type])+' (จากโครงการ)',owner:S.user.u,type:tt.type,status:'draft',used:0,updated:'วันนี้',intro:tt.intro,qs:JSON.parse(JSON.stringify(tt.qs)),fields:JSON.parse(JSON.stringify(ensureForm(tt).fields)),icf:tt.icf?JSON.parse(JSON.stringify(tt.icf)):null});toast('บันทึกเป็น template ใหม่ในคลังแล้ว (ฉบับร่าง) โครงการนี้ยังใช้สำเนาของตัวเอง');return true}
  return false;
 }
 /* template เป็นของส่วนกลาง ทุกคนนำไปใช้ได้ แก้ไขและลบได้เฉพาะคนสร้าง (Bank 2026-12-25) */
@@ -1975,7 +2066,7 @@ function tplOwner(x){return (ACCOUNTS[x.owner]||{}).name||x.owner||'—'}
 function tbLibList(){var tb=S.tb,m=tplFilter(tb.q,tb.ty),n=Math.max(1,Math.ceil(m.length/PAGE));if(tb.page>=n)tb.page=n-1;if(tb.page<0)tb.page=0;
  return '<div class="ptests">'+(m.length?m.slice(tb.page*PAGE,tb.page*PAGE+PAGE).map(function(o){var x=o.x,i=o.i,at=x.qs.filter(function(q){return q.attr}).map(function(q){return q.attr});
   var mine=tplMine(x),lock=mine?'':' disabled title="แก้ไขและลบได้เฉพาะคนสร้าง"';
-  var rows=[['รูปแบบการทดสอบ',TYPE_NAME[x.type]+(x.type==='hedonic'?' '+hedPoints(x)+' จุด':'')],['จำนวนคำถาม',x.qs.length+' คำถาม'],at.length?['คุณลักษณะ',esc(at.join(', '))]:null,['ฟอร์มผู้ทดสอบ',ensureForm(x).fields.length+' ช่อง'],['ICF',x.icf?'เฉพาะแบบทดสอบ ฉบับที่ '+x.icf.ver:'กลาง ฉบับที่ '+S.icf.ver],['ผู้สร้าง',esc(tplOwner(x))+(mine?' (ท่าน)':'')],['แก้ไขล่าสุด',x.updated]];
+  var rows=[['รูปแบบการทดสอบ',TYPE_NAME[x.type]+(x.type==='hedonic'?' '+hedPoints(x)+' จุด':'')],['จำนวนคำถาม',x.qs.length+' คำถาม'],x.type==='triangle'?['ระดับความเชื่อมั่น',TRI_CONF[triLv(x)]]:null,at.length?['คุณลักษณะ',esc(at.join(', '))]:null,['ฟอร์มผู้ทดสอบ',ensureForm(x).fields.length+' ช่อง'],['ICF',x.icf?'เฉพาะแบบทดสอบ ฉบับที่ '+x.icf.ver:'กลาง ฉบับที่ '+S.icf.ver],['ผู้สร้าง',esc(tplOwner(x))+(mine?' (ท่าน)':'')],['แก้ไขล่าสุด',x.updated]];
   return '<div class="ptest tpl-card"><div class="ptest-h"><div style="min-width:0"><b>'+esc(x.name||'(ยังไม่ได้ตั้งชื่อ)')+'</b> '+(x.status==='ready'?'<span class="pill p-open">พร้อมใช้</span>':'<span class="pill p-draft">ฉบับร่าง</span>')+'</div><span class="tb-q-tools"><button class="btn" data-act="tb-edit" data-i="'+i+'"'+lock+'>แก้ไข</button><button class="btn" data-act="tb-copy" data-i="'+i+'">ใช้เป็นต้นแบบ</button><button class="btn danger" data-act="tb-rm" data-i="'+i+'"'+lock+'>ลบ</button></span></div><dl class="tpl-kv">'+rows.filter(Boolean).map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl></div>'}).join(''):'<p class="small muted" style="padding:10px">ไม่พบ template ที่ตรงกับคำค้น</p>')+'</div>'+pager('tb-page',tb.page,m.length)}
 function viewOpTests(){
  var tb=S.tb;
@@ -2000,6 +2091,7 @@ function tbAct(a,el){
  if(a==='tb-del'){t.qs.splice(i,1);tb.open=-1;tb.pv={};rr();return true}
  if(a==='tb-up'&&i>0){var x=t.qs[i];t.qs[i]=t.qs[i-1];t.qs[i-1]=x;if(tb.open===i)tb.open=i-1;else if(tb.open===i-1)tb.open=i;tb.pv={};rr();return true}
  if(a==='tb-down'&&i<t.qs.length-1){var y=t.qs[i];t.qs[i]=t.qs[i+1];t.qs[i+1]=y;if(tb.open===i)tb.open=i+1;else if(tb.open===i+1)tb.open=i;tb.pv={};rr();return true}
+ if(a==='tb-level'){t.level=el.dataset.v;rr();return true}
  if(a==='tb-points'){var np=+el.dataset.v;t.points=np;t.qs.forEach(function(q){if(q.t==='hed'&&q.points!==np){q.points=np;q.anchors=hedAnchors(np).slice()}});S.tb.pv={};rr();return true}
  if(a==='tq-points'){var q=t.qs[i],p=+el.dataset.v;q.points=p;q.anchors=hedAnchors(p).slice();rr();return true}
  if(a==='tq-oadd'){t.qs[i].opts.push('ตัวเลือกใหม่');rr();return true}
@@ -2042,7 +2134,7 @@ function repBody(p,k){
  if(k==='stat'){ if(p.type==='hedonic')return hedStat(p); if(p.type==='triangle')return triStat(p); return irpStat(p)}
  if(k==='raw') return rawTable(p);
  if(k==='order'){var rr0=planRows(p);return orderBalance(p,rr0)+orderTable(p,rr0)}
- if(k==='summary') return '<div class="grid g4">'+kpi('ผู้ตอบ',p.done+' / '+p.max,'ส่งครบ '+Math.round(p.done/p.max*100)+'%')+kpi('จำนวนตัวอย่าง',p.samples.length,p.samples.map(function(s){return s.code}).join(', '))+kpi('คุณลักษณะ',p.attrs.length||'—',p.attrs.join(', ')||'Triangle ไม่มีคุณลักษณะ')+kpi('ระยะเวลาเฉลี่ยต่อคน','11 นาที','ต่ำสุด 6 · สูงสุด 19 นาที')+'</div>'+(p.type==='hedonic'?hedStat(p,'summary'):p.type==='triangle'?triStat(p):irpStat(p));
+ if(k==='summary') return '<div class="grid g4">'+kpi('ผู้ตอบ',p.done+' / '+p.max,'ส่งครบ '+Math.round(p.done/p.max*100)+'%')+kpi('จำนวนตัวอย่าง',p.samples.length,p.samples.map(function(s){return s.code}).join(', '))+kpi('คุณลักษณะ',p.attrs.length||'—',p.attrs.join(', ')||'Triangle ไม่มีคุณลักษณะ')+(p.real?kpi('ระยะเวลาเฉลี่ยต่อคน','—',NOREC):kpi('ระยะเวลาเฉลี่ยต่อคน','11 นาที','ต่ำสุด 6 · สูงสุด 19 นาที'))+'</div>'+(p.type==='hedonic'?hedStat(p,'summary'):p.type==='triangle'?triStat(p):irpStat(p));
  if(k==='individual') return indPanel(p);
  if(k==='sample'||k==='attribute') return scoreTab(p,k);
 }
@@ -2069,9 +2161,10 @@ function rawTable(p){
  A.panel.slice(0,8).forEach(function(w,i){
   if(p.type==='triangle'){rows.push([w.pid,w.order.join(' → '),A.picks[i],A.picks[i]===odd?'ถูก':'ผิด']);return}
   w.order.forEach(function(c,oi){rows.push([w.pid,oi+1,c].concat(p.attrs.map(function(a,ai){
-   var v=xVal(A,c,ai,i,0);if(v===null)return '—';return A.irp?f2(v)+' / '+f2(xVal(A,c,ai,i,1)):v})))});
+   var v=xVal(A,c,ai,i,0);if(v===null)return '—';return A.irp?f2(v)+' / '+f2(xVal(A,c,ai,i,1)):v})).concat(choiceQs(p,c).map(function(q){return choiceAns(q,i)})))});
  });
- var head=p.type==='triangle'?['ผู้ทดสอบ','ลำดับที่ได้รับ','ตอบ','ผล']:['ผู้ทดสอบ','ลำดับ','รหัสตัวอย่าง'].concat(p.attrs.map(function(a){return a+(p.type==='irp'?' (S / I)':'')}));
+ if(p.real)rows.forEach(function(r){r[1]='—'});
+ var head=p.type==='triangle'?['ผู้ทดสอบ','ลำดับที่ได้รับ','ตอบ','ผล']:['ผู้ทดสอบ','ลำดับ','รหัสตัวอย่าง'].concat(p.attrs.map(function(a){return a+(p.type==='irp'?' (S / I)':'')})).concat(choiceQs(p,p.samples[0].code).map(function(q){return q[0]}));
  return '<p class="small muted">แสดง 8 คนแรก ไฟล์ Excel มีข้อมูลครบทุกคน'+tag('FR-16')+'</p><div class="tbl-wrap"><table><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td class="'+(i===0||i===2?'mono':'num')+'">'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
 }
 /* คำตอบของผู้ทดสอบที่เลือก */
@@ -2084,7 +2177,8 @@ function indTable(p,A,i){
   return '<p>ลำดับที่ได้รับ <span class="mono">'+w.order.join(' → ')+'</span> · ตอบ <span class="code-chip">'+A.picks[i]+'</span> <span class="pill '+(ok?'p-open':'p-bad')+'">'+(ok?'ถูก':'ผิด')+'</span></p>'}
  var parts=A.irp?['Sample','Ideal']:[''];
  return '<div class="tbl-wrap"><table><thead><tr><th>คุณลักษณะ</th>'+p.samples.map(function(s){return parts.map(function(q){return '<th class="r"><span class="mono">'+s.code+'</span>'+(q?' '+q:'')+'</th>'}).join('')}).join('')+'</tr></thead><tbody>'+
-  p.attrs.map(function(a,ai){return '<tr><td>'+a+'</td>'+p.samples.map(function(s){return parts.map(function(q,j){var v=xVal(A,s.code,ai,i,j);return '<td class="r num">'+(v===null?'—':A.irp?f2(v):v)+'</td>'}).join('')}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  p.attrs.map(function(a,ai){return '<tr><td>'+a+'</td>'+p.samples.map(function(s){return parts.map(function(q,j){var v=xVal(A,s.code,ai,i,j);return '<td class="r num">'+(v===null?'—':A.irp?f2(v):v)+'</td>'}).join('')}).join('')+'</tr>'}).join('')+
+  choiceQs(p,p.samples[0].code).map(function(q,qi){return '<tr><td>'+q[0]+'</td>'+p.samples.map(function(s){return '<td class="r">'+choiceAns(choiceQs(p,s.code)[qi],i)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
 }
 function hedStat(p,mode){
  var cols=p.samples.map(function(s,i){return '#'+XR.bar[i%6]}),edges=p.samples.map(function(s,i){return '#'+XR.ln[i%6]});
@@ -2114,34 +2208,38 @@ function hedStat(p,mode){
    return '<section class="card"><div class="card-h"><h3>ความถี่และร้อยละ: '+a+tag('FR-27')+'</h3></div><div class="tbl-wrap"><table><thead><tr><th rowspan="2">คะแนน</th><th rowspan="2">ระดับ</th>'+p.samples.map(function(s){return '<th class="r" colspan="2"><span class="mono">'+s.code+'</span> '+esc(pname(s.name))+'</th>'}).join('')+'</tr><tr>'+p.samples.map(function(){return '<th class="r">จำนวน</th><th class="r">ร้อยละ</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></section>'}).join('');
  }
  return '<section class="card"><div class="card-h"><h3>ค่าเฉลี่ย ± ส่วนเบี่ยงเบนมาตรฐาน (n = '+p.done+')'+tag('FR-27')+'</h3></div>'+table+'</section>'+
- '<section class="card"><div class="card-h"><h3>กราฟค่าเฉลี่ยความชอบรายคุณลักษณะ (± SD)'+tag('FR-31')+'</h3><div class="legend">'+p.samples.map(function(s,i){return '<span><i style="background:'+cols[i]+';border:1px solid '+edges[i]+'"></i><span class="mono">'+s.code+'</span> '+esc(s.name)+'</span>'}).join('')+'</div></div><div class="chart-box">'+svg+'</div></section>'+freq;
+ '<section class="card"><div class="card-h"><h3>กราฟค่าเฉลี่ยความชอบรายคุณลักษณะ (± SD)'+tag('FR-31')+'</h3><div class="legend">'+p.samples.map(function(s,i){return '<span><i style="background:'+cols[i]+';border:1px solid '+edges[i]+'"></i><span class="mono">'+s.code+'</span> '+esc(s.name)+'</span>'}).join('')+'</div></div><div class="chart-box">'+svg+'</div></section>'+realExtra(p)+freq;
 }
 function triStat(x){
  var t=TRI_BY[x.id]||TRI_BY['PRJ-2569-015'],odd=x.samples[2],pct=t.correct/t.n*100;
- var sig=t.correct>=t.crit['0.001']?'0.001':t.correct>=t.crit['0.01']?'0.01':t.correct>=t.crit['0.05']?'0.05':null;
- return '<div class="grid g4">'+kpi('ผู้ทดสอบทั้งหมด',t.n,'คน')+kpi('ตอบถูก',t.correct,f2(pct)+'%')+kpi('ตอบผิด',t.n-t.correct,f2(100-pct)+'%')+kpi('ผลการทดสอบ',sig?'แตกต่าง':'ไม่แตกต่าง',sig?'มีนัยสำคัญที่ α = '+sig:'ที่ α = 0.05')+'</div>'+
- '<section class="card"><div class="card-h"><h3>การประเมินนัยสำคัญ (Binomial, p = 1/3)'+tag('FR-28')+'</h3></div><div class="tbl-wrap"><table><thead><tr><th>ระดับนัยสำคัญ (α)</th><th class="r">จำนวนตอบถูกขั้นต่ำ (n = '+t.n+')</th><th class="r">ตอบถูกจริง</th><th>ผล</th></tr></thead><tbody>'+
- ['0.05','0.01','0.001'].map(function(a){var ok=t.correct>=t.crit[a];return '<tr><td class="num">'+a+'</td><td class="r num">'+t.crit[a]+'</td><td class="r num">'+t.correct+'</td><td><span class="pill '+(ok?'p-open':'p-draft')+'">'+(ok?'แตกต่างอย่างมีนัยสำคัญ':'ไม่มีนัยสำคัญ')+'</span></td></tr>'}).join('')+
- '</tbody></table></div><p class="small muted" style="margin-top:10px">สรุป: '+(sig?'ผู้ทดสอบแยก'+esc(odd.name)+' ('+odd.code+') ออกจากอีกสูตรได้ ที่ระดับนัยสำคัญ '+sig:'ผู้ทดสอบยังแยกสองสูตรออกจากกันไม่ได้')+'</p></section>'+
+ var P=triPick(t,x),J=P.J,sig=P.pass?P.lv:null;
+ return triSeg(P)+'<div class="grid g4">'+kpi('ผู้ทดสอบทั้งหมด',t.n,'คน')+kpi('ตอบถูก',t.correct,f2(pct)+'%')+kpi('ตอบผิด',t.n-t.correct,f2(100-pct)+'%')+kpi('ผลการทดสอบ',sig?'แตกต่าง '+TRI_STAR[sig]:'ไม่แตกต่าง','ที่ความเชื่อมั่น '+P.conf+' (α = '+P.lv+')')+'</div>'+
+ '<section class="card"><div class="card-h"><h3>การประเมินนัยสำคัญ (one-tailed, p = 1/3)'+tag('FR-28')+'</h3></div><div class="tbl-wrap"><table><thead><tr><th>ระดับนัยสำคัญ (α)</th><th class="r">จำนวนตอบถูกขั้นต่ำ (n = '+t.n+')</th><th class="r">ตอบถูกจริง</th><th>ผล</th></tr></thead><tbody>'+
+ ['0.05','0.01','0.001'].map(function(a){var c=J.crit[a],ok=c!==null&&t.correct>=c;return '<tr'+(a===P.lv?' style="background:var(--accent-soft);font-weight:600"':'')+'><td class="num">'+a+' ('+TRI_STAR[a]+') · เชื่อมั่น '+TRI_CONF[a]+'</td><td class="r num">'+(c===null?'—':c)+'</td><td class="r num">'+t.correct+'</td><td><span class="pill '+(ok?'p-open':'p-draft')+'">'+(ok?'แตกต่างอย่างมีนัยสำคัญ':'ไม่มีนัยสำคัญ')+'</span></td></tr>'}).join('')+
+ '</tbody></table></div><p class="small muted" style="margin-top:10px">สรุปที่ความเชื่อมั่น '+P.conf+': '+(sig?'ผู้ทดสอบแยก'+esc(odd.name)+' ('+odd.code+') ออกจากอีกสูตรได้ ('+TRI_STAR[sig]+')':'ผู้ทดสอบยังแยกสองสูตรออกจากกันไม่ได้')+'</p><p class="small muted">'+TRI_REF+' · <a href="'+TRI_REF_URL+'" target="_blank" rel="noopener">ดูตาราง FAO</a></p></section>'+
+ triChart(t,P)+
  '<section class="card"><div class="card-h"><h3>ตัวอย่างที่ผู้ทดสอบเลือก</h3></div>'+[[odd.code+' (ตัวที่ต่างจริง)',t.pick[odd.code]],[x.samples[0].code,t.pick[x.samples[0].code]],[x.samples[1].code,t.pick[x.samples[1].code]]].map(function(r){return '<div style="display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;margin-bottom:8px"><span class="mono small">'+r[0]+'</span><div class="prog" style="height:12px"><i style="width:'+(r[1]/t.n*100)+'%"></i></div><span class="num small">'+r[1]+'</span></div>'}).join('')+'</section>';
 }
 /* กราฟใยแมงมุม: แกนละหนึ่งคุณลักษณะ สเกล 0–10 ตามเส้นตรง 10 ซม. ต้องมีอย่างน้อย 3 คุณลักษณะ */
+/* อัตราส่วน Ideal (Bank 2026-12-28 ตามไฟล์คำนวณ): หาร Sample ด้วย Ideal รายคนก่อนแล้วเฉลี่ย ไม่นับคนที่ไม่ตอบหรือ Ideal = 0 */
+function irpRatio(A,code,ai){var sum=0,n=0;for(var i=0;i<A.n;i++){var x=xVal(A,code,ai,i,0),y=xVal(A,code,ai,i,1);if(x===null||y===null||y===0)continue;sum+=x/y;n++}return n?sum/n:null}
 function irpRadar(p){
- var n=IRP_DATA.length;if(n<3)return '';
+ var D=irpData(p);
+ var n=D.length;if(n<3)return '';
  var W=340,H=270,cx=170,cy=135,R=88,cols=['var(--chart-1)','var(--chart-2)','var(--chart-3)'];
  var pt=function(i,v){var a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*v/10,cy+Math.sin(a)*R*v/10]};
  var poly=function(vals){return vals.map(function(v,i){return pt(i,v).map(f1).join(',')}).join(' ')};
  var name=function(d,i){return esc(p.attrs[i]||d.a)};
  var figs=p.samples.map(function(s,si){
-  var col=cols[si%3],sv=IRP_DATA.map(function(d){return d['s'+s.code]}),iv=IRP_DATA.map(function(d){return d['i'+s.code]});
+  var col=cols[si%3],sv=D.map(function(d){return d['s'+s.code]}),iv=D.map(function(d){return d['i'+s.code]});
   var g='<svg class="chart" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="กราฟใยแมงมุมตัวอย่าง '+s.code+' เทียบ Ideal (ค่าตัวเลขอยู่ในตารางด้านล่าง)">';
-  [2,4,6,8,10].forEach(function(v){g+='<polygon class="web" points="'+poly(IRP_DATA.map(function(){return v}))+'"/>'});
-  IRP_DATA.forEach(function(d,i){var e=pt(i,10);g+='<line class="ax" x1="'+cx+'" y1="'+cy+'" x2="'+f1(e[0])+'" y2="'+f1(e[1])+'"/>'});
+  [2,4,6,8,10].forEach(function(v){g+='<polygon class="web" points="'+poly(D.map(function(){return v}))+'"/>'});
+  D.forEach(function(d,i){var e=pt(i,10);g+='<line class="ax" x1="'+cx+'" y1="'+cy+'" x2="'+f1(e[0])+'" y2="'+f1(e[1])+'"/>'});
   g+='<polygon points="'+poly(sv)+'" fill="'+col+'" fill-opacity=".14" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>';
   g+='<polygon points="'+poly(iv)+'" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round"/>';
   sv.forEach(function(v,i){var c=pt(i,v);g+='<circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="4.5" fill="'+col+'" stroke="var(--surface)" stroke-width="2"/>'});
   g+='<text x="'+(cx+5)+'" y="'+f1(cy-R+9)+'" style="font-size:10px">10</text>';
-  IRP_DATA.forEach(function(d,i){
+  D.forEach(function(d,i){
    var e=pt(i,10),dx=(e[0]-cx)/R,dy=(e[1]-cy)/R,x,y,an;
    /* แกนซ้าย/ขวา วางชื่อเหนือปลายแกนและชิดขอบกราฟ เพื่อไม่ให้ชื่อยาวถูกตัด */
    if(Math.abs(dx)>.9){an=dx<0?'start':'end';x=dx<0?2:W-2;y=e[1]-11}
@@ -2156,16 +2254,17 @@ function irpRadar(p){
   '<div class="radar-grid">'+figs+'</div><p class="small muted" style="margin-top:10px">แต่ละแกนคือหนึ่งคุณลักษณะ สเกล 0–10 จากจุดกลาง (เส้นใยละ 2 คะแนน) · เส้น Sample อยู่ด้านในเส้น Ideal แปลว่าน้อยไป อยู่ด้านนอกแปลว่ามากไป</p></section>';
 }
 function irpStat(p){
- var W=640,H=40+IRP_DATA.length*58,L=110,R=20,x=function(v){return L+(W-L-R)*(v-0.5)/1.0};
+ var D=irpData(p),A=xAnswers(p);
+ var W=640,H=40+D.length*58,L=110,R=20,x=function(v){return L+(W-L-R)*(v-0.5)/1.0};
  var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" width="100%" style="min-width:520px" role="img" aria-label="กราฟ Ratio Sample/Ideal">';
  svg+='<rect x="'+x(0.9)+'" y="10" width="'+(x(1.1)-x(0.9))+'" height="'+(H-40)+'" fill="var(--accent-soft)"/>';
  [0.5,0.75,1,1.25,1.5].forEach(function(v){svg+='<line class="ax" x1="'+x(v)+'" x2="'+x(v)+'" y1="10" y2="'+(H-30)+'"'+(v===1?' style="stroke:var(--ink)"':'')+'/><text x="'+x(v)+'" y="'+(H-12)+'" text-anchor="middle">'+v.toFixed(2)+'</text>'});
- IRP_DATA.forEach(function(d,i){var yy=22+i*58;svg+='<text x="0" y="'+(yy+16)+'">'+(p.attrs[i]||d.a)+'</text>';
-  p.samples.forEach(function(s,si){var r=d['s'+s.code]/d['i'+s.code];var y0=yy+si*20;var a=Math.min(x(1),x(r)),b=Math.max(x(1),x(r));svg+='<rect x="'+a+'" y="'+y0+'" width="'+Math.max(2,b-a)+'" height="14" rx="2" fill="'+(si?'var(--chart-2)':'var(--chart-1)')+'"/><text class="val" x="'+(r>=1?b+5:a-5)+'" y="'+(y0+11)+'" text-anchor="'+(r>=1?'start':'end')+'">'+f2(r)+'</text>'})});
+ D.forEach(function(d,i){var yy=22+i*58;svg+='<text x="0" y="'+(yy+16)+'">'+(p.attrs[i]||d.a)+'</text>';
+  p.samples.forEach(function(s,si){var r=irpRatio(A,s.code,i);if(r===null)return;var y0=yy+si*20;var a=Math.min(x(1),x(r)),b=Math.max(x(1),x(r));svg+='<rect x="'+a+'" y="'+y0+'" width="'+Math.max(2,b-a)+'" height="14" rx="2" fill="'+(si?'var(--chart-2)':'var(--chart-1)')+'"/><text class="val" x="'+(r>=1?b+5:a-5)+'" y="'+(y0+11)+'" text-anchor="'+(r>=1?'start':'end')+'">'+f2(r)+'</text>'})});
  svg+='</svg>';
- return irpRadar(p)+'<section class="card"><div class="card-h"><h3>ค่าเฉลี่ย Sample เทียบ Ideal (n = '+p.done+')'+tag('FR-29')+'</h3></div><div class="tbl-wrap"><table><thead><tr><th>คุณลักษณะ</th>'+p.samples.map(function(s){return '<th class="r">'+s.code+' Sample</th><th class="r">Ideal</th><th class="r">Ratio</th>'}).join('')+'</tr></thead><tbody>'+
- IRP_DATA.map(function(d,di){return '<tr><td>'+(p.attrs[di]||d.a)+'</td>'+p.samples.map(function(s){var r=d['s'+s.code]/d['i'+s.code];return '<td class="r num">'+f2(d['s'+s.code])+'</td><td class="r num">'+f2(d['i'+s.code])+'</td><td class="r num"><b>'+f2(r)+'</b> '+(r<0.9?'<span class="pill p-warn">น้อยไป</span>':r>1.1?'<span class="pill p-bad">มากไป</span>':'<span class="pill p-open">ใกล้ Ideal</span>')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
- '<p class="small muted" style="margin-top:10px">Ratio = Sample / Ideal · ช่วง 0.90–1.10 ถือว่าใกล้ค่าอุดมคติ (สูตรรอยืนยันกับผู้ว่าจ้าง)</p></section>'+
+ return irpRadar(p)+'<section class="card"><div class="card-h"><h3>ค่าเฉลี่ย Sample เทียบ Ideal (n = '+p.done+')'+tag('FR-29')+'</h3></div><div class="tbl-wrap"><table><thead><tr><th>คุณลักษณะ</th>'+p.samples.map(function(s){return (p.real?'<th class="r">N</th>':'')+'<th class="r">'+s.code+' Sample</th><th class="r">Ideal</th><th class="r">Ratio</th>'}).join('')+'</tr></thead><tbody>'+
+ D.map(function(d,di){return '<tr><td>'+(p.attrs[di]||d.a)+'</td>'+p.samples.map(function(s){var r=irpRatio(A,s.code,di);return (p.real?'<td class="r num">'+d['n'+s.code]+'</td>':'')+'<td class="r num">'+f2(d['s'+s.code])+'</td><td class="r num">'+f2(d['i'+s.code])+'</td><td class="r num"><b>'+f2(r)+'</b> '+(+f2(r)<0.9?'<span class="pill p-warn">น้อยไป</span>':+f2(r)>1.1?'<span class="pill p-bad">มากไป</span>':'<span class="pill p-open">ใกล้ Ideal</span>')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
+ '<p class="small muted" style="margin-top:10px">Ratio = หาร Sample ด้วย Ideal รายคนก่อนแล้วเฉลี่ย (ไม่นับคนที่ไม่ตอบหรือ Ideal = 0) · ช่วง 0.90–1.10 ถือว่าใกล้ค่าอุดมคติ (สูตรรอยืนยันกับผู้ว่าจ้าง)</p></section>'+
  '<section class="card"><div class="card-h"><h3>กราฟ Ratio รายคุณลักษณะ'+tag('FR-31')+'</h3><div class="legend">'+p.samples.map(function(s,i){return '<span><i style="background:'+(i?'var(--chart-2)':'var(--chart-1)')+'"></i><span class="mono">'+s.code+'</span> '+esc(s.name)+'</span>'}).join('')+'<span><i style="background:var(--accent-soft)"></i>ช่วงใกล้ Ideal</span></div></div><div class="chart-box">'+svg+'</div></section>';
 }
 
@@ -2208,7 +2307,7 @@ function viewAdminBackup(){
 }
 var BACKUPS=[['5 ธ.ค. 2569 12:00','อัตโนมัติ','18.4 MB','สำเร็จ','p-open','sensory_2569-12-05_1200.bak'],['5 ธ.ค. 2569 06:00','อัตโนมัติ','18.1 MB','สำเร็จ','p-open','sensory_2569-12-05_0600.bak'],['4 ธ.ค. 2569 18:00','อัตโนมัติ','17.9 MB','สำเร็จ','p-open','sensory_2569-12-04_1800.bak'],['4 ธ.ค. 2569 12:00','อัตโนมัติ','—','ล้มเหลว: ดิสก์ E:\\ ไม่พร้อม','p-bad',''],['4 ธ.ค. 2569 09:14','สั่งเอง (admin)','17.2 MB','สำเร็จ','p-open','sensory_2569-12-04_0914.bak']];
 function bkDownload(f,size){AUDIT.unshift([thDate(),S.user?S.user.u:'admin','ดาวน์โหลดไฟล์สำรอง',f,'sys']);toast('ดาวน์โหลด '+f+(size?' ('+size+')':'')+' · Demo: ระบบจริงจะให้เลือกโฟลเดอร์ที่จะบันทึก')}
-var AUDIT=[['5 ธ.ค. 2569 14:52:10','kiosk01','ส่งคำตอบ','พัฒนาน้ำสตรอว์เบอร์รี่พร้อมดื่มลดน้ำตาล · P027','login'],['5 ธ.ค. 2569 13:40:02','sunisa.j','เข้าสู่ระบบ','Client-02','login'],['5 ธ.ค. 2569 12:00:00','system','สำรองข้อมูลอัตโนมัติ','สำเร็จ 18.4 MB','sys'],['4 ธ.ค. 2569 10:22:41','sunisa.j','แก้ไขผลหลังปลดล็อก','P006 · 914 รสชาติ 2 → 6','edit'],['4 ธ.ค. 2569 10:21:05','sunisa.j','ปลดล็อกผล','พัฒนาน้ำสตรอว์เบอร์รี่พร้อมดื่มลดน้ำตาล · P006','edit'],['4 ธ.ค. 2569 09:30:17','pakorn.w','เข้าสู่ระบบไม่สำเร็จ','รหัสผ่านผิด (ครั้งที่ 1)','login'],['3 ธ.ค. 2569 16:02:55','sunisa.j','เพิกถอนสิทธิ์ผู้ร่วมโครงการ','somchai.k ออกจากโครงการ ความแตกต่างแยมสตรอว์เบอร์รี่ลดน้ำตาล','edit'],['3 ธ.ค. 2569 08:45:12','admin','ระงับบัญชี','somchai.k','edit']];
+var AUDIT=[['5 ธ.ค. 2569 14:52:10','kiosk01','ส่งคำตอบ','พัฒนาน้ำสตรอว์เบอร์รี่พร้อมดื่มลดน้ำตาล · P027','login'],['5 ธ.ค. 2569 13:40:02','sunisa.j','เข้าสู่ระบบ','Client-02','login'],['5 ธ.ค. 2569 12:00:00','system','สำรองข้อมูลอัตโนมัติ','สำเร็จ 18.4 MB','sys'],['4 ธ.ค. 2569 10:22:41','sunisa.j','แก้ไขผลหลังปลดล็อก','P006 · 914 รสชาติ 2 → 6','edit'],['4 ธ.ค. 2569 10:21:05','sunisa.j','ปลดล็อกผล','พัฒนาน้ำสตรอว์เบอร์รี่พร้อมดื่มลดน้ำตาล · P006','edit'],['4 ธ.ค. 2569 09:30:17','pakorn.w','เข้าสู่ระบบไม่สำเร็จ','รหัสผ่านผิด (ครั้งที่ 1)','login'],['3 ธ.ค. 2569 08:45:12','admin','ระงับบัญชี','somchai.k','edit']];
 function viewAdminAudit(){
  var f=S.audit,rows=AUDIT.filter(function(a){return f==='all'||a[4]===f});
  var body='<div class="page-head"><div><div class="crumb">ผู้ดูแลระบบ</div><h1>Audit Log'+tag('NFR-08')+'</h1></div><button class="btn" data-act="excel">ส่งออก Excel</button></div>'+
@@ -2278,7 +2377,7 @@ document.addEventListener('click',function(e){
  if(a==='tb-page'){S.tb.page=+el.dataset.p;document.getElementById('tbLibList').innerHTML=tbLibList();return}
  if(a==='tpl-type'){S.tplt=el.dataset.v;S.tplp=0;document.querySelectorAll('[data-act=tpl-type]').forEach(function(b){b.setAttribute('aria-pressed',b===el?'true':'false')});document.getElementById('tplList').innerHTML=tplListHtml(el.dataset.ctx);return}
  if(a==='optab'){S.rep.open=false;S.opTab=el.dataset.t;render();return}
- if(a==='res-open'){S.rep.ti=+el.dataset.i;S.rep.open=true;S.opTab='results';S.unlock=null;render();window.scrollTo(0,0);return}
+ if(a==='res-open'){S.triLevel=null;S.rep.ti=+el.dataset.i;S.rep.open=true;S.opTab='results';S.unlock=null;render();window.scrollTo(0,0);return}
  if(a==='res-back'){S.rep.open=false;S.opTab='detail';S.unlock=null;render();return}
  if((a==='order'||a==='regen'||a==='reshuffle')&&el.closest&&el.closest('[data-ti]'))S.opTest=+el.closest('[data-ti]').dataset.ti;
  if(a==='order'){var ot=allTests(curProj())[S.opTest];if(ot)ot.order=el.dataset.v;render();return}
@@ -2291,7 +2390,8 @@ document.addEventListener('click',function(e){
  if(a==='restore'){modal('<h3>กู้คืนข้อมูล?</h3><p class="muted">ข้อมูลปัจจุบันจะถูกแทนที่ด้วยไฟล์สำรองที่เลือก ระบบจะสำรองข้อมูลปัจจุบันไว้ก่อน และผู้ใช้ทุกคนต้องเข้าระบบใหม่</p><div class="btns" style="justify-content:flex-end"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn danger" data-act="modal-ok" data-msg="เริ่มกู้คืนข้อมูล">ยืนยันกู้คืน</button></div>');return}
  if(a==='modal-ok'){closeModal();toast(el.dataset.msg+' (Demo: ไม่มีการบันทึกจริง)');return}
  if(a==='backup'){S.backupRunning=true;render();setTimeout(function(){S.backupRunning=false;if(route()==='admin-backup')render();toast('สำรองข้อมูลสำเร็จ (Demo)')},1800);return}
- if(a==='audit'){S.audit=el.dataset.v;render();return}
+ if(a==='trilv'){S.triLevel={k:el.dataset.k,v:el.dataset.v};render();return}
+  if(a==='audit'){S.audit=el.dataset.v;render();return}
  if(a==='unlock'){S.unlock=el.dataset.p;render();return}
  if(a==='unlock-cancel'){S.unlock=null;render();return}
  if(a==='unlock-save'){var why=document.getElementById('ul-why').value.trim();if(!why){document.getElementById('ul-why').focus();toast('กรุณาระบุเหตุผลในการแก้ไข');return}
@@ -2316,7 +2416,7 @@ document.addEventListener('input',function(e){if(e.target&&e.target.id==='projQ'
  if(t.id==='rg-p'||t.id==='rg-p2'){var p1=document.getElementById('rg-p').value,p2=document.getElementById('rg-p2').value,m=document.getElementById('rg-match');if(m){if(!p2){m.textContent='';}else if(p1===p2){m.textContent='✓ รหัสผ่านตรงกัน';m.style.color='var(--ok)'}else{m.textContent='✗ รหัสผ่านยังไม่ตรงกัน';m.style.color='var(--bad)'}}return}
  if(tbInput(t))return;
  if(t.dataset.info){S.pan.info[t.dataset.info]=t.value;return}
- if(t.id==='pt-max'&&S.ed){S.ed.draft.max=t.value===''?'':+t.value;var on=document.getElementById('ptOrderNote');if(on){var d0=S.ed.draft;on.innerHTML=orderNote(d0.order||S.order,Math.max(d0.samples.length,1),d0.max)}var op=document.getElementById('ptOrderPrev');if(op)op.innerHTML=orderPreview(S.ed.draft);return}
+ if(t.id==='pt-max'&&S.ed){S.ed.draft.max=t.value===''?'':+t.value;var on=document.getElementById('ptOrderNote');if(on){var d0=S.ed.draft;on.innerHTML=orderNote(d0.order||S.order,Math.max(d0.samples.length,1),d0.max)}var op=document.getElementById('ptOrderPrev');if(op)op.innerHTML=orderPreview(S.ed.draft);var tm=document.getElementById('triMin');if(tm&&S.ed.kind!=='tpl')tm.innerHTML=triPlanText(S.ed.draft);return}
  if(t.dataset.es&&S.ed){var et=S.ed.draft,ei=+t.dataset.i,targets=et.type==='triangle'?(ei===0?[0,1]:[2]):[ei];targets.forEach(function(k){if(et.samples[k])et.samples[k][t.dataset.es]=t.value});var ec=document.getElementById('esCodes');if(ec)ec.innerHTML=esCodes(et);return}
  if(t.dataset.edfn&&S.ed){S.ed.draft.fields[+t.dataset.edfn].n=t.value;return}
  if(t.dataset.edfo&&S.ed){var fp=t.dataset.edfo.split(':');S.ed.draft.fields[+fp[0]].opts[+fp[1]]=t.value;return}
@@ -2358,5 +2458,4 @@ render();
 })();
 </script>
 
-</body>
-</html>
+</body></html>
